@@ -815,6 +815,78 @@
   .side-foot { padding: 8px 10px 10px; margin-top: 8px; background: #f7f6f3; border-top: 1px solid #efeeea; }
   .side-foot button { border-radius: 8px; }
   .side-foot button:hover { background: #ecebe7; }
+  /* ── 달력: 내 일정 + 글쓴 기록 ── */
+  .cal { flex: 1; overflow: auto; padding: 18px 28px 60px; background: var(--desk); }
+  .cal-wrap { display: flex; gap: 22px; align-items: flex-start; max-width: 1400px; margin: 0 auto; }
+  .cal-main { flex: 1; min-width: 0; }
+  .cal-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .cal-head h1 { margin: 0; font: 300 26px var(--sans); letter-spacing: -.01em; color: #555; }
+  .cal-head h1 b { font-weight: 700; color: var(--ink); }
+  .cal-nav { display: flex; gap: 2px; background: #fff; border-radius: 10px; padding: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .cal-nav button { min-width: 32px; height: 28px; border-radius: 7px; font: 15px var(--sans); color: #555; padding: 0 8px; }
+  .cal-nav button:hover { background: #f1f0ec; color: var(--ink); }
+  .cal-nav .cal-today { font-size: 12.5px; color: #c0392b; }
+  .cal-sum { margin-left: auto; font: 12.5px var(--sans); color: var(--muted); }
+  .cal-sum b { color: var(--ink); font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .cal-wd { font: 500 11.5px var(--sans); letter-spacing: .12em; color: #8a8984; padding: 0 4px 2px; }
+  .cal-wd.sun, .cal-d.sun .cal-n { color: #c0392b; }
+  .cal-wd.sat, .cal-d.sat .cal-n { color: #3f6fb0; }
+  .cal-d { position: relative; min-height: 112px; background: #fff; border-radius: 10px; padding: 8px 8px 30px; cursor: pointer; border: 1px solid transparent; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .cal-d:hover { border-color: #dcdad4; }
+  .cal-d.out { background: rgba(255,255,255,.45); box-shadow: none; }
+  .cal-d.out .cal-n { opacity: .4; }
+  .cal-d.sel { border-color: var(--ink); }
+  .cal-n { font: 300 22px/1.1 var(--sans); color: #333; margin-bottom: 6px; }
+  .cal-d.today .cal-n { font-weight: 700; color: #fff !important; background: #c0392b; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: -3px 0 5px -3px; }
+  .cal-evs { display: flex; flex-direction: column; gap: 2px; }
+  .cal-ev { display: flex; align-items: baseline; gap: 4px; font: 12px/1.45 var(--sans); color: #222; padding-left: 6px; border-left: 2px solid #c0392b; }
+  .cal-ev span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cal-ev small { flex: none; font-size: 10.5px; color: #8a8984; }
+  .cal-more { font: 11px var(--sans); color: #8a8984; padding-left: 8px; }
+  .cal-dots { display: none; }
+  .cal-rec { position: absolute; left: 8px; bottom: 7px; font: 10.5px var(--sans); padding: 2px 7px; border-radius: 9px; color: #4a4a47; background: #f1f0ec; }
+  .cal-rec.lv2 { background: #e6efe8; color: #2f5d3a; }
+  .cal-rec.lv3 { background: #cfe3d4; color: #234a2d; }
+  .cal-rec.lv4 { background: #3d7a4f; color: #fff; }
+  .cal-day { width: 300px; flex: none; position: sticky; top: 0; background: #fff; border-radius: 14px; padding: 18px 18px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.06); }
+  .cal-day h2 { margin: 0 0 6px; font: 700 18px var(--sans); }
+  .cal-day h2 small { font: 400 12.5px var(--sans); color: var(--muted); margin-left: 6px; }
+  .cal-sec { border-top: 1px solid #efeeea; padding-top: 12px; margin-top: 12px; }
+  .cal-sec h3 { margin: 0 0 8px; font: 500 11.5px var(--sans); letter-spacing: .12em; color: #c0392b; }
+  .cal-it { display: flex; gap: 10px; padding: 8px 6px; border-radius: 8px; cursor: pointer; font: 13px/1.5 var(--sans); }
+  .cal-it:hover { background: #f5f5f3; }
+  .cal-t { flex: none; width: 54px; font-size: 12px; color: #8a8984; padding-top: 1px; }
+  .cal-it b { display: block; font-weight: 600; }
+  .cal-it small { display: block; color: #8a8984; font-size: 12px; }
+  .cal-it p { margin: 3px 0 0; color: #555; font-size: 12.5px; white-space: pre-wrap; }
+  .cal-add { width: 100%; margin-top: 8px; padding: 8px; border: 1px dashed #cfcdc6; border-radius: 8px; color: #77766f; font: 13px var(--sans); }
+  .cal-add:hover { color: var(--accent); border-color: var(--accent); }
+  .cal-big { margin: 0 0 8px; font: 13px var(--sans); color: #555; }
+  .cal-big b { font: 700 22px var(--sans); color: #3d7a4f; margin-right: 2px; }
+  .cal-doc { display: block; width: 100%; text-align: left; padding: 6px 8px; border-radius: 7px; font: 12.5px var(--sans); color: #333; }
+  .cal-doc:hover { background: #f5f5f3; color: var(--accent); }
+  .cal-form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 16px; }
+  .cal-form label { display: flex; flex-direction: column; gap: 4px; font: 12px var(--sans); color: #77766f; }
+  .cal-form input, .cal-form textarea { font: 14px var(--sans); padding: 8px 10px; border: 1px solid #d6d5d0; border-radius: 6px; color: var(--ink); background: #fff; resize: vertical; }
+  .cal-row { display: flex; gap: 10px; } .cal-row label { flex: 1; }
+  @media (max-width: 1100px) { .cal-wrap { flex-direction: column; } .cal-day { width: auto; align-self: stretch; position: static; } }
+  @media (max-width: 760px) {
+    .cal { padding: 8px 8px 60px; }
+    .cal-head { gap: 10px; margin-bottom: 10px; }
+    .cal-head h1 { font-size: 21px; }
+    .cal-sum { flex: 1 1 100%; margin: 0; }
+    .cal-grid { gap: 3px; }
+    .cal-wd { text-align: center; padding: 0; letter-spacing: 0; }
+    .cal-d { min-height: 54px; padding: 5px 2px 6px; border-radius: 8px; text-align: center; }
+    .cal-n { font-size: 16px; margin-bottom: 3px; }
+    .cal-d.today .cal-n { width: 26px; height: 26px; font-size: 14px; margin: -2px auto 2px; }
+    .cal-evs, .cal-rec { display: none; }
+    .cal-dots { display: flex; justify-content: center; gap: 2px; min-height: 5px; }
+    .cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: #c0392b; }
+    .cal-d.rec::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 3px; height: 3px; border-radius: 2px; background: #3d7a4f; }
+    .cal-day { padding: 14px 14px 12px; border-radius: 12px; scroll-margin-top: 8px; }
+  }
   /* ── 폰에서 읽고 쓰기 편하게 ── */
   @media (max-width: 760px) {
     .lines { text-align: left; }                                   /* 좁은 화면의 양쪽 맞춤은 낱말 사이가 크게 벌어져요 (파일·내보내기는 그대로 양쪽 맞춤) */
@@ -871,6 +943,7 @@
       <button data-v="board">플롯</button>
       <button data-v="line">타임라인</button>
       <button data-v="cast">등장인물</button>
+      <button data-v="cal">달력</button>
     </div>
     <span class="grow"></span>
     <button class="refbtn" id="fontBtn" title="글꼴·글자 크기·단락" hidden>가 글자</button>
@@ -945,6 +1018,7 @@
   <div class="full" id="full" hidden></div>
   <div class="board" id="board" hidden></div>
   <div class="line" id="line" hidden></div>
+  <div class="cal" id="cal" hidden></div>
   <div class="memo" id="notes" hidden>
     <div class="tabs" id="tabs"></div>
     <div class="page note" id="note">
@@ -1899,7 +1973,7 @@ function openDoc(workId, docId) {
 }
 function setCrumb() {                                  // 위쪽에 지금 어디에 있는지: 폴더 › 화면(또는 줄거리·단계 / 대본) › 글
   const w = work(), d = cur(), v = data.view;
-  const VN = { full: '전체', board: '플롯', line: '타임라인', cast: '등장인물', notes: '메모' };
+  const VN = { full: '전체', board: '플롯', line: '타임라인', cast: '등장인물', notes: '메모', cal: '달력' };
   let parts = w ? [w.title || '이름 없는 폴더'] : [];
   if (w && v === 'write' && d) {
     const sc = listOf(w, d.id) === w.scripts, list = sc ? w.scripts : w.docs, i = list.indexOf(d);
@@ -2102,7 +2176,7 @@ let rowTimer = null;
 function onBody() {
   const d = cur(); if (!d) return;
   d.body = edText($('body')); d.updated = Date.now();
-  grow(); save();
+  grow(); save(); markWrote(d);
   clearTimeout(rowTimer); rowTimer = setTimeout(renderTree, 500);
 }
 $('title').addEventListener('input', () => {
@@ -2542,6 +2616,7 @@ function renderPlot() {
   if (v === 'board') renderBoard();
   if (v === 'write' || v === 'full') fitPaper();          // 참고창을 열고 닫으면 용지 크기도 다시 맞추기
   if (v === 'line') renderLine();
+  if (v === 'cal') renderCal();
 }
 
 // 전체: 폴더의 모든 장면을 단계별로 이어서 한 화면에 (누르면 그 장면을 쓰기로 열기)
@@ -2648,17 +2723,142 @@ $('body').addEventListener('keydown', e => {
 
 $('stageSel').onchange =() => { const w = work(); freezeStages(w); cur().stage = $('stageSel').value; save(); };
 
+
+// ───────── 달력: 내 일정 + 글쓴 기록 ('작품/달력.json', 폰·컴퓨터가 함께 봐요) ─────────
+// {"일정": [{"id", "날짜": "2026-12-04", "시간": "19:00", "제목", "장소", "메모"}], "기록": {"2026-12-04": {"자": 1234, "글": ["폴더 › 글 제목"]}}}
+const CAL_FILE = '달력.json';
+let cal = { 일정: [], 기록: {} };
+const ymd = d => d.toLocaleDateString('sv');                          // 2026-12-04
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+async function loadCal() {
+  const r = await FS.read(folder, CAL_FILE);
+  if (!r) return;
+  try {
+    const j = JSON.parse(r.text);
+    cal = { 일정: Array.isArray(j.일정) ? j.일정.filter(e => e && e.날짜) : [], 기록: j.기록 && typeof j.기록 === 'object' ? j.기록 : {} };
+  } catch (_) {}
+}
+// 고칠 때마다 파일을 새로 읽고 → 바꾸고 → 써요 (다른 기기에서 넣은 일정을 덮어쓰지 않게)
+const calUpdate = fn => lock(async () => { await loadCal(); fn(cal); await FS.write(folder, CAL_FILE, JSON.stringify(cal, null, 1) + '\n'); })
+  .then(() => { if (data.view === 'cal') renderCal(); })
+  .catch(e => { console.error(e); toast('달력을 저장하지 못했어요'); });
+// 글쓴 기록: 오늘 쓴 글자 수와 고친 글 (15초 모아서 한 번)
+const wroteToday = new Set(); let calTimer = null;
+function markWrote(d) {
+  const w = work(); if (!w || !d) return;
+  wroteToday.add(`${w.title || '이름 없는 폴더'} › ${d.title || '제목 없음'}`);
+  clearTimeout(calTimer); calTimer = setTimeout(recordDay, 15000);
+}
+function recordDay() {
+  const day = ymd(new Date()), n = todayChars(), docs = [...wroteToday];
+  calUpdate(c => {
+    const r = c.기록[day] || {};
+    c.기록[day] = { 자: Math.max(r.자 ?? -Infinity, n), 글: [...new Set([...(r.글 || []), ...docs])].slice(0, 40) };
+  });
+}
+addEventListener('pagehide', () => { if (calTimer) { clearTimeout(calTimer); recordDay(); } });
+
+function renderCal() {
+  const now = new Date(), today = ymd(now);
+  if (!/^\d{4}-\d{2}$/.test(data.calM || '')) data.calM = today.slice(0, 7);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.calSel || '')) data.calSel = today;
+  const [Y, M] = data.calM.split('-').map(Number), first = new Date(Y, M - 1, 1);
+  const start = new Date(Y, M - 1, 1 - first.getDay()), days = [];
+  const weeks = Math.ceil((first.getDay() + new Date(Y, M, 0).getDate()) / 7);
+  for (let i = 0; i < weeks * 7; i++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  const evOf = d => cal.일정.filter(e => e.날짜 === d).sort((a, b) => (a.시간 || '99').localeCompare(b.시간 || '99'));
+  const inMonth = k => k.startsWith(data.calM);
+  const monthRec = Object.entries(cal.기록).filter(([k, r]) => inMonth(k) && r.자 > 0);
+  const monthChars = monthRec.reduce((n, [, r]) => n + r.자, 0), monthEv = cal.일정.filter(e => inMonth(e.날짜)).length;
+  const maxChars = Math.max(1, ...monthRec.map(([, r]) => r.자));
+  let h = `<div class="cal-wrap"><div class="cal-main">
+    <div class="cal-head"><h1>${Y}년 <b>${M}월</b></h1>
+      <div class="cal-nav"><button data-cm="-1" title="지난달">‹</button><button data-cm="0" class="cal-today">오늘</button><button data-cm="1" title="다음 달">›</button></div>
+      <span class="cal-sum">쓴 날 <b>${monthRec.length}</b>일 · <b>${fmt(monthChars)}</b>자 · 일정 <b>${monthEv}</b>개</span></div>
+    <div class="cal-grid">${WD.map((w, i) => `<div class="cal-wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}`;
+  for (const d of days) {
+    const k = ymd(d), ev = evOf(k), r = cal.기록[k], wd = d.getDay();
+    const lv = r && r.자 > 0 ? Math.min(4, 1 + Math.floor(r.자 / maxChars * 3.99)) : 0;
+    const cls = ['cal-d', inMonth(k) ? '' : 'out', k === today ? 'today' : '', k === data.calSel ? 'sel' : '', wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', lv ? 'rec' : ''].filter(Boolean).join(' ');
+    h += `<div class="${cls}" data-day="${k}"><div class="cal-n">${d.getDate()}</div>
+      <div class="cal-evs">${ev.slice(0, 3).map(e => `<div class="cal-ev" title="${esc(e.제목 || '')}"><span>${esc(e.제목 || '(제목 없음)')}</span>${e.시간 ? `<small>${esc(e.시간)}</small>` : ''}</div>`).join('')}${ev.length > 3 ? `<div class="cal-more">+${ev.length - 3}개 더</div>` : ''}</div>
+      <i class="cal-dots">${ev.map(() => '<i></i>').join('')}</i>
+      ${lv ? `<div class="cal-rec lv${lv}" title="이날 ${fmt(r.자)}자 썼어요">✎ ${fmt(r.자)}자</div>` : ''}</div>`;
+  }
+  h += '</div></div>';
+  // 고른 날
+  const sd = new Date(data.calSel + 'T00:00'), sev = evOf(data.calSel), sr = cal.기록[data.calSel];
+  h += `<aside class="cal-day"><h2>${sd.getMonth() + 1}월 ${sd.getDate()}일 <small>${WD[sd.getDay()]}요일${data.calSel === today ? ' · 오늘' : ''}</small></h2>
+    <div class="cal-sec"><h3>일정</h3>${sev.length ? sev.map(e => `<div class="cal-it" data-ev="${esc(e.id)}"><span class="cal-t">${e.시간 ? esc(e.시간) : '하루 종일'}</span>
+      <div><b>${esc(e.제목 || '(제목 없음)')}</b>${e.장소 ? `<small>${esc(e.장소)}</small>` : ''}${e.메모 ? `<p>${esc(e.메모)}</p>` : ''}</div></div>`).join('') : '<p class="hint">일정이 없어요.</p>'}
+      <button class="cal-add" data-evadd="1">+ 일정 넣기</button></div>
+    <div class="cal-sec"><h3>글쓴 기록</h3>${sr && (sr.자 > 0 || (sr.글 || []).length) ? `<p class="cal-big"><b>${fmt(Math.max(0, sr.자))}</b>자 썼어요</p>
+      ${(sr.글 || []).map(t => `<button class="cal-doc" data-cdoc="${esc(t)}">${esc(t)}</button>`).join('')}` : `<p class="hint">${data.calSel > today ? '아직 오지 않은 날이에요.' : '이날은 쓴 기록이 없어요.'}</p>`}</div>
+  </aside></div>`;
+  $('cal').innerHTML = h;
+}
+function editEvent(id) {                                  // 일정 넣기·고치기 창
+  const e = cal.일정.find(x => x.id === id) || { 날짜: data.calSel, 시간: '', 제목: '', 장소: '', 메모: '' };
+  showModal(`<h2>${id ? '일정 고치기' : '일정 넣기'}</h2>
+    <div class="cal-form">
+      <label>제목<input id="evT" value="${esc(e.제목 || '')}" placeholder="예: 원고 마감, 합평 모임"></label>
+      <div class="cal-row"><label>날짜<input id="evD" type="date" value="${esc(e.날짜)}"></label><label>시간<input id="evH" type="time" value="${esc(e.시간 || '')}"></label></div>
+      <label>장소<input id="evP" value="${esc(e.장소 || '')}"></label>
+      <label>메모<textarea id="evM" rows="3">${esc(e.메모 || '')}</textarea></label>
+    </div>
+    <div class="ask-btns">${id ? '<button class="btn danger" id="evDel">지우기</button>' : ''}<button class="btn" data-close>취소</button><button class="btn" id="evOk">${id ? '고치기' : '넣기'}</button></div>`);
+  $('evT').focus();
+  $('evOk').onclick = () => {
+    const v = { id: id || uid(), 날짜: $('evD').value || data.calSel, 시간: $('evH').value, 제목: $('evT').value.trim(), 장소: $('evP').value.trim(), 메모: $('evM').value.trim() };
+    if (!v.제목) { $('evT').focus(); toast('제목을 적어 주세요'); return; }
+    for (const k of ['시간', '장소', '메모']) if (!v[k]) delete v[k];
+    data.calSel = v.날짜; data.calM = v.날짜.slice(0, 7); closeModal();
+    calUpdate(c => { const i = c.일정.findIndex(x => x.id === v.id); if (i >= 0) c.일정[i] = v; else c.일정.push(v); });
+  };
+  $('evT').onkeydown = ev => { if (ev.key === 'Enter' && !ev.isComposing) $('evOk').click(); };
+  if (id) $('evDel').onclick = async () => {
+    if (!await ask(`'${e.제목 || '제목 없음'}' 일정을 지울까요?`, { ok: '지우기', danger: true })) return;
+    calUpdate(c => { c.일정 = c.일정.filter(x => x.id !== id); });
+  };
+}
+$('cal').onclick = e => {
+  const m = e.target.closest('[data-cm]');
+  if (m) {
+    const k = +m.dataset.cm, t = ymd(new Date());
+    if (!k) { data.calM = t.slice(0, 7); data.calSel = t; }
+    else { const [y, mo] = data.calM.split('-').map(Number), d = new Date(y, mo - 1 + k, 1); data.calM = ymd(d).slice(0, 7); }
+    save(); renderCal(); return;
+  }
+  if (e.target.closest('[data-evadd]')) { editEvent(null); return; }
+  const it = e.target.closest('[data-ev]'); if (it) { editEvent(it.dataset.ev); return; }
+  const cd = e.target.closest('[data-cdoc]');
+  if (cd) {                                              // 기록의 글을 누르면 그 글을 열어요
+    const [wt, dt] = cd.dataset.cdoc.split(' › ');
+    const w = data.works.find(x => (x.title || '이름 없는 폴더') === wt), d = w && [...w.docs, ...w.scripts].find(x => (x.title || '제목 없음') === dt);
+    if (d) { setView('write'); openDoc(w.id, d.id); } else toast('그 글을 찾지 못했어요 (이름이 바뀌었을 수 있어요)');
+    return;
+  }
+  const day = e.target.closest('[data-day]');
+  if (day) {
+    if (day.dataset.day === data.calSel && !PHONE.matches) { editEvent(null); return; }   // 고른 날을 한 번 더 누르면 일정 넣기
+    data.calSel = day.dataset.day; if (!day.dataset.day.startsWith(data.calM)) data.calM = day.dataset.day.slice(0, 7);
+    save(); renderCal();
+    if (PHONE.matches) $('cal').querySelector('.cal-day')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
 function setView(v) {
   const page = x => x === 'notes' || x === 'cast';
   if (!page(v) && v !== data.view) data.lastView = v;
   if (page(v) && !page(data.view)) data.lastView = data.view;
   data.view = v;
   $('wrow').hidden = v !== 'write'; $('bottom').hidden = v !== 'write'; $('full').hidden = v !== 'full';
-  $('board').hidden = v !== 'board'; $('line').hidden = v !== 'line'; $('notes').hidden = !page(v);
+  $('board').hidden = v !== 'board'; $('line').hidden = v !== 'line'; $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
   $('ribbon').hidden = !(v === 'write' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
   $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v !== 'write' && listening) stopMic();
   if (page(v)) { renderNotes(); $('notes').scrollTop = 0; }
+  if (v === 'cal') loadCal().then(renderCal).catch(console.error);   // 폰에서 넣은 일정도 바로 보이게 다시 읽기
   renderPlot(); save(); setCrumb();
   fitPaper();
   renderThumbs();                                       // 왼쪽 미리보기도 이 화면에 맞게
@@ -3649,6 +3849,7 @@ async function init() {
   try { p = JSON.parse(localStorage.getItem(PREFS)) || {}; } catch (_) {}
   data = { works: [], side: p.side ?? true, ref: p.ref ?? true, refTab: p.refTab || 'plot', fmt: p.fmt || 'hwpx', view: p.view || 'write', pane: p.pane || 'tree', shut: Array.isArray(p.shut) ? p.shut : [], tord: Array.isArray(p.tord) ? p.tord : [], goal: +p.goal || 0, subs: Array.isArray(p.subs) ? p.subs : null, subsOn: p.subsOn, spell: !!p.spell, wtSound: p.wtSound, wtMin: p.wtMin, gsAll: !!p.gsAll, fullNotes: !!p.fullNotes, fullKind: p.fullKind || 'plot', opt: fixOpt(p.opt), range: p.range || 'doc' };
   loadPresets().catch(console.error);
+  loadCal().catch(console.error);
   try { await lock(scanFolder); }
   catch (e) { console.error(e); document.body.innerHTML = '<p style="padding:40px">작품 폴더를 읽지 못했어요. 글방 아이콘을 다시 눌러 주세요.</p>'; return; }
   if (!data.works.length) data.works.push(mkWork('내 글'));
