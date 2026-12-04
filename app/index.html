@@ -296,6 +296,11 @@
   .fhead h1 { margin: 0; font: 700 1.7em/1.4 var(--pf); }
   .fhead .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .fhead label { cursor: pointer; margin-left: 10px; }
+  .fk { display: inline-flex; margin-right: 12px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; vertical-align: 1px; }
+  .fk button { font: 500 12.5px var(--sans); padding: 3px 12px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .fk button + button { border-left: 1px solid var(--line); }
+  .fk button.on { background: var(--accent); color: #fff; }
+  .fs .of { font: 400 12px var(--sans); color: var(--muted); margin: -.3em 0 .5em; }
   .fhead input { accent-color: var(--accent); vertical-align: -2px; }
   .fstage { display: flex; align-items: center; gap: 10px; margin: 34px 0 6px; font: 700 12.5px var(--sans); color: var(--c); letter-spacing: .08em; }
   .fstage::after { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -2608,9 +2613,12 @@ function renderPlot() {
 // 전체: 폴더의 모든 장면을 단계별로 이어서 한 화면에 (누르면 그 장면을 쓰기로 열기)
 function renderFull() {
   const w = work(); if (!w) { $('full').innerHTML = noWork; return; }
+  const kind = data.fullKind === 'script' ? 'script' : 'doc';
+  const fk = `<span class="fk"><button data-fk="doc" class="${kind === 'doc' ? 'on' : ''}">줄거리</button><button data-fk="script" class="${kind === 'script' ? 'on' : ''}">대본</button></span>`;
+  if (kind === 'script') { renderFullScripts(w, fk); return; }
   const list = w.docs, st = stagesOf(w), total = list.reduce((n, d) => n + cntWith(plainOf(d.body)), 0);
   let html = `<div class="page"><div class="fhead"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
-    <span class="meta">장면 ${list.length}개 · ${fmt(total)}자<label><input type="checkbox" id="fullNotes" ${data.fullNotes ? 'checked' : ''}> 인물·메모도 보기</label></span></div>`;
+    <span class="meta">${fk}장면 ${list.length}개 · ${fmt(total)}자<label><input type="checkbox" id="fullNotes" ${data.fullNotes ? 'checked' : ''}> 인물·메모도 보기</label></span></div>`;
   list.forEach((d, i) => {
     if (i === 0 || st[i] !== st[i - 1]) html += `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`;
     const when = whenOf(d), sc = scriptOfDoc(w, d);
@@ -2624,6 +2632,24 @@ function renderFull() {
     html += `<div class="fstage" style="--c:var(--muted)">${label}</div>`;
     for (const n of items) html += `<div class="fs" data-note="${n.id}"><h3>${n.title ? esc(n.title) : '제목 없음'}</h3>${n.body.trim() ? `<div class="tx lines">${linesHtml(n.body)}</div>` : '<div class="tx none">(비어 있어요)</div>'}</div>`;
   }
+  $('full').innerHTML = html + '</div>';
+}
+// 전체 › 대본: 대본만 장면 순서대로 이어서 (장면에 잇지 않은 대본은 맨 뒤)
+function renderFullScripts(w, fk) {
+  const st = stagesOf(w), seen = new Set(), rows = [];
+  w.docs.forEach((d, i) => { const sc = scriptOfDoc(w, d); if (sc && !seen.has(sc.id)) { seen.add(sc.id); rows.push({ sc, stage: st[i], of: `${i + 1}. ${d.title || '제목 없음'}` }); } });
+  w.scripts.forEach(sc => { if (!seen.has(sc.id)) rows.push({ sc, stage: '장면에 잇지 않은 대본' }); });
+  const total = w.scripts.reduce((n, x) => n + cntWith(plainOf(x.body)), 0);
+  let html = `<div class="page"><div class="fhead"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
+    <span class="meta">${fk}대본 ${w.scripts.length}개 · ${fmt(total)}자</span></div>`;
+  rows.forEach((r, k) => {
+    if (k === 0 || r.stage !== rows[k - 1].stage) html += `<div class="fstage" style="--c:${STAGE_C[r.stage] || 'var(--muted)'}">${r.stage}</div>`;
+    const sc = r.sc;
+    html += `<div class="fs ${sc.id === data.docId ? 'on' : ''}" data-open="${sc.id}" id="fs-${sc.id}">
+      <h3>${sc.title ? esc(sc.title) : '제목 없음'}</h3>${r.of ? `<div class="of">장면 ${esc(r.of)}</div>` : ''}
+      ${!sc.body.trim() ? '<div class="tx none">(비어 있어요)</div>' : `<div class="tx lines script" style="--nw:${nameW(sc.body)}em">${linesHtml(sc.body, 'script')}</div>`}</div>`;
+  });
+  if (!rows.length) html += '<p class="hint">아직 대본이 없어요. 줄거리에서 장면 옆 (대본 +)을 눌러 만들 수 있어요.</p>';
   $('full').innerHTML = html + '</div>';
 }
 // 장면에 이은 대본 (작품.json의 "대본" = 대본 제목)
@@ -2649,6 +2675,7 @@ function openScriptOf(did) {
   };
 }
 $('full').onclick = e => {
+  const fb = e.target.closest('[data-fk]'); if (fb) { data.fullKind = fb.dataset.fk; save(); renderFull(); $('full').scrollTop = 0; return; }
   if (e.target.id === 'fullNotes') { data.fullNotes = e.target.checked; save(); renderFull(); return; }
   const sb = e.target.closest('[data-script]'); if (sb) { openScriptOf(sb.dataset.script); return; }
   if (getSelection().toString()) return;                        // 글을 긁어 고르는 중이면 열지 않기
