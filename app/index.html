@@ -150,7 +150,9 @@
   .top { height: 46px; flex: none; display: flex; align-items: center; padding: 0 14px; gap: 8px; transition: opacity .4s; }
   .top .ico { width: 32px; height: 32px; color: var(--muted); font-size: 16px; }
   .top .ico:hover { background: rgba(0,0,0,.05); color: var(--ink); }
-  .top .crumb { font: 13px var(--serif); color: var(--muted); }
+  .top .crumb { font: 13px var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .top .crumb i { font-style: normal; margin: 0 6px; color: #b8b7b1; }
+  .top .crumb .here { color: var(--ink); font-weight: 600; }
   .top .grow { flex: 1; }
   .saved { font-size: 12px; color: var(--muted); }
   body.typing .top, body.typing .bottom .soft { opacity: 0; }
@@ -807,6 +809,8 @@
     .castbar button { flex: none; }
     .side { width: min(86vw, 320px); padding: 10px 0 10px 10px; }
     .snav kbd { display: none; }
+    .top { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 4px; }
+    .top .crumb { display: block !important; order: -1; flex: 1 1 100%; font-size: 12px; padding: 2px 6px 0; }
     .tools:not(.shut) { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; }     /* 도구를 두 줄로 모아 작품 목록 자리를 넓게 */
     .tools .shead { grid-column: 1 / -1; }
     .tools button { padding: 9px 8px; gap: 9px; }
@@ -1677,10 +1681,9 @@ $('tree').onclick = e => {
   if (row) { const w = findWork(row.dataset.w); w.open = !w.open; save(); renderTree(); }
 };
 function pickDoc(wid, did) {                         // 목록이나 미리보기에서 원고를 골랐을 때
-  if (data.view === 'notes') setView('write');
-  if (data.view === 'full') { const w = findWork(wid); if (listOf(w, did) === w.scripts) { setView('write'); openDoc(wid, did); return; } }
+  if (data.view !== 'write') setView('write');           // 어느 화면에 있든 그 글(페이지)을 쓰기 화면으로 바로 열어요
   openDoc(wid, did);
-  if (data.view === 'full') $('fs-' + did)?.scrollIntoView({ behavior: 'smooth' });   // 전체 보기에서는 그 장면으로 이동
+  if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
 }
 
 // ───────── 왼쪽 미리보기: 보고 있는 화면에 맞춰 ─────────
@@ -1880,9 +1883,18 @@ function openDoc(workId, docId) {
   renderTree(); renderCount(); renderPlot(); syncRibbon(); save();
   if (!$('notes').hidden) renderNotes();
 }
-function setCrumb() {
-  const w = work(), d = cur();
-  $('crumb').textContent = w ? (w.title || '이름 없는 폴더') + (d ? ' / ' + (d.title || '제목 없음') : '') : '';
+function setCrumb() {                                  // 위쪽에 지금 어디에 있는지: 폴더 › 화면(또는 줄거리·단계 / 대본) › 글
+  const w = work(), d = cur(), v = data.view;
+  const VN = { full: '전체', board: '플롯', line: '타임라인', cast: '등장인물', notes: '메모' };
+  let parts = w ? [w.title || '이름 없는 폴더'] : [];
+  if (w && v === 'write' && d) {
+    const sc = listOf(w, d.id) === w.scripts, list = sc ? w.scripts : w.docs, i = list.indexOf(d);
+    parts.push(sc ? '대본' : '줄거리 · ' + (stagesOf(w)[i] || ''), `${i + 1}. ${d.title || '제목 없음'}`);
+  } else if (w && VN[v]) {
+    const n = (v === 'cast' || v === 'notes') ? curNote() : null;
+    parts.push(VN[v]); if (n) parts.push(n.title || '제목 없음');
+  }
+  $('crumb').innerHTML = parts.map((x, i) => `<span class="${i === parts.length - 1 ? 'here' : ''}">${esc(x)}</span>`).join('<i>›</i>');
   document.title = d?.title ? `${d.title} · 글방` : '글방';
 }
 function addDoc(workId, kind) {
@@ -2440,6 +2452,7 @@ const NOTE_KIND = {
 const nk = () => NOTE_KIND[data.view === 'cast' ? 'cast' : 'notes'];
 const curNote = () => { const w = work(), k = nk(); return w ? (w[k.key].find(n => n.id === data['sel_' + k.key]) || w[k.key][0]) : null; };
 function renderNotes() {
+  setTimeout(setCrumb, 0);
   const w = work(), n = curNote(), k = nk();
   $('tabs').innerHTML = w ? w[k.key].map(x => `<button class="tab ${x === n ? 'on' : ''}" data-n="${x.id}">${esc(x.title || '제목 없음')}</button>`).join('')
     + `<button class="tab add" data-n="+">${k.add}</button>`
@@ -2632,7 +2645,7 @@ function setView(v) {
   $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v !== 'write' && listening) stopMic();
   if (page(v)) { renderNotes(); $('notes').scrollTop = 0; }
-  renderPlot(); save();
+  renderPlot(); save(); setCrumb();
   fitPaper();
   renderThumbs();                                       // 왼쪽 미리보기도 이 화면에 맞게
 }
