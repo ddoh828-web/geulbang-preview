@@ -302,6 +302,10 @@
   .fs.on { box-shadow: inset 3px 0 0 var(--accent); }
   .fs h3 { margin: 0 0 .5em; font: 700 1.15em/1.5 var(--pf); }
   .fs h3 small { font: 400 12px var(--sans); color: var(--muted); margin-left: 8px; }
+  .fs-go { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: 2px; }
+  .fs-go button { font: 400 12px var(--sans); color: #8a8984; padding: 1px 2px; border: 0; background: none; }
+  .fs-go button::before { content: '('; } .fs-go button::after { content: ')'; }
+  .fs-go button:hover { color: var(--accent); }
   .fs .tx.none { color: #b3b3ae; }
 
   /* ── 플롯: 순서도(흐름도) — 단계 상자를 화살표로 잇고, 단계마다 세로줄에서 장면 상자가 갈라져 나와요 ──
@@ -845,12 +849,9 @@
     <select class="stage" id="stageSel" title="이 글이 줄거리의 어느 단계인지"></select>
     <span class="grow"></span>
     <div class="views" id="views">
-      <button data-v="write">쓰기</button>
       <button data-v="full">전체</button>
       <button data-v="board">플롯</button>
-      <button data-v="line">타임라인</button>
       <button data-v="cast">등장인물</button>
-      <button data-v="notes">메모</button>
     </div>
     <span class="grow"></span>
     <button class="refbtn" id="fontBtn" title="글꼴·글자 크기·단락" hidden>가 글자</button>
@@ -1335,7 +1336,7 @@ const folder = new DirH('', '작품');
 const META = '작품.json', DOCS = '원고', NOTES = '노트', SCRIPTS = '대본', CAST = '인물';
 const PREFS = 'geulbang.prefs';
 // 작품.json의 "원고" 항목에 함께 적는 줄거리 정보 (비어 있으면 글방이 글에서 자동으로 채워 보여 줌)
-const EXTRAS = [['stage', '단계'], ['summary', '요약'], ['when', '때'], ['key', '핵심']];   // 핵심: 플롯에서 진한 상자로 보이는 장면 (true)
+const EXTRAS = [['stage', '단계'], ['summary', '요약'], ['when', '때'], ['key', '핵심'], ['script', '대본']];   // 대본: 이 장면에 이은 대본의 제목   // 핵심: 플롯에서 진한 상자로 보이는 장면 (true)
 const extrasOut = d => Object.fromEntries(EXTRAS.filter(([k]) => d[k]).map(([k, j]) => [j, d[k]]));
 const mkDoc = (title = '') => ({ id: uid(), title, body: '', updated: Date.now() });
 const mkWork = title => ({ id: uid(), title, open: true, docs: [mkDoc('')], notes: [], scripts: [], cast: [] });
@@ -1571,7 +1572,7 @@ const rows = (w, list) => list.map((d, i) => `
           <button class="del" data-del="${d.id}" title="삭제">✕</button>
         </div>`).join('');
 // 폴더 안 묶음: 줄거리 · 대본 · 플롯 · 타임라인 · 등장인물 (묶음 제목을 끌어서 순서를 바꿔요. 모든 폴더에 같은 순서)
-const SECS = { docs: '줄거리', scripts: '대본', board: '플롯', line: '타임라인', cast: '등장인물' };
+const SECS = { docs: '줄거리', scripts: '대본', board: '플롯', cast: '등장인물' };   // 타임라인은 플롯과 겹쳐서 뺐어요
 const SEC_IC = { docs: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>', scripts: '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M8 9.5h8M8 12.5h5"/>', board: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>', line: '<path d="M3.5 12h17"/><circle cx="7" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="17" cy="12" r="1.8"/>', cast: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5"/>' };
 const secOrder = () => { const o = (data.tord || []).filter(k => SECS[k]); return [...new Set([...o, ...Object.keys(SECS)])]; };
 function treeSec(w, k) {
@@ -1676,7 +1677,7 @@ $('tree').onclick = e => {
 };
 function pickDoc(wid, did) {                         // 목록이나 미리보기에서 원고를 골랐을 때
   if (data.view === 'notes') setView('write');
-  if (data.view === 'full') { const w = findWork(wid); data.fullKind = listOf(w, did) === w.scripts ? 'script' : 'plot'; }
+  if (data.view === 'full') { const w = findWork(wid); if (listOf(w, did) === w.scripts) { setView('write'); openDoc(wid, did); return; } }
   openDoc(wid, did);
   if (data.view === 'full') $('fs-' + did)?.scrollIntoView({ behavior: 'smooth' });   // 전체 보기에서는 그 장면으로 이동
 }
@@ -2079,6 +2080,8 @@ function onBody() {
 }
 $('title').addEventListener('input', () => {
   const d = cur(); if (!d) return;
+  const w = work(), old = d.title || '';
+  if (w && listOf(w, d.id) === w.scripts) w.docs.forEach(x => { if (x.script === old) x.script = $('title').value || undefined; });   // 장면에 이은 대본 이름도 함께
   d.title = $('title').value; d._rename = true; save(); renderTree(); setCrumb();
 });
 $('title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); focusEditor(); } });
@@ -2516,18 +2519,15 @@ function renderPlot() {
 // 전체: 폴더의 모든 장면을 단계별로 이어서 한 화면에 (누르면 그 장면을 쓰기로 열기)
 function renderFull() {
   const w = work(); if (!w) { $('full').innerHTML = noWork; return; }
-  const sk = data.fullKind === 'script' && w.scripts.length > 0, list = sk ? w.scripts : w.docs;
-  const st = stagesOf(w), total = list.reduce((n, d) => n + cntWith(plainOf(d.body)), 0);
-  const kinds = w.scripts.length ? `<span class="views" id="fullKind" style="display:inline-flex;margin-right:10px"><button data-k="plot" class="${sk ? '' : 'on'}">줄거리</button><button data-k="script" class="${sk ? 'on' : ''}">대본</button></span>` : '';
+  const list = w.docs, st = stagesOf(w), total = list.reduce((n, d) => n + cntWith(plainOf(d.body)), 0);
   let html = `<div class="page"><div class="fhead"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
-    <span class="meta">${kinds}${sk ? '대본' : '장면'} ${list.length}개 · ${fmt(total)}자<label><input type="checkbox" id="fullNotes" ${data.fullNotes ? 'checked' : ''}> 인물·메모도 보기</label></span></div>`;
+    <span class="meta">장면 ${list.length}개 · ${fmt(total)}자<label><input type="checkbox" id="fullNotes" ${data.fullNotes ? 'checked' : ''}> 인물·메모도 보기</label></span></div>`;
   list.forEach((d, i) => {
-    if (!sk && (i === 0 || st[i] !== st[i - 1])) html += `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`;
-    if (sk && i === 0) html += '<div class="fstage" style="--c:var(--accent)">대본</div>';
-    const when = sk ? '' : whenOf(d);
+    if (i === 0 || st[i] !== st[i - 1]) html += `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`;
+    const when = whenOf(d), sc = scriptOfDoc(w, d);
     html += `<div class="fs ${d.id === data.docId ? 'on' : ''}" data-open="${d.id}" id="fs-${d.id}">
-      <h3>${i + 1}. ${d.title ? esc(d.title) : '제목 없음'}${when ? `<small>${esc(when)}</small>` : ''}</h3>
-      ${!d.body.trim() ? '<div class="tx none">(비어 있어요)</div>' : sk ? `<div class="tx lines script" style="--nw:${nameW(d.body)}em">${linesHtml(d.body, 'script')}</div>` : `<div class="tx lines">${linesHtml(d.body)}</div>`}</div>`;
+      <h3>${i + 1}. ${d.title ? esc(d.title) : '제목 없음'}${when ? `<small>${esc(when)}</small>` : ''}<span class="fs-go"><button data-write="${d.id}" title="이 장면을 쓰기 화면에서 열기">쓰기</button><button data-script="${d.id}" title="${sc ? `대본 '${esc(sc.title || '제목 없음')}' 열기` : '이 장면에 대본을 잇거나 새로 만들기'}">대본${sc ? '' : ' +'}</button></span></h3>
+      ${!d.body.trim() ? '<div class="tx none">(비어 있어요)</div>' : `<div class="tx lines">${linesHtml(d.body)}</div>`}</div>`;
   });
   if (!list.length) html += '<p class="hint">아직 글이 없어요.</p>';
   for (const [label, items] of [['등장인물', w.cast], ['메모', w.notes]]) {
@@ -2537,9 +2537,32 @@ function renderFull() {
   }
   $('full').innerHTML = html + '</div>';
 }
+// 장면에 이은 대본 (작품.json의 "대본" = 대본 제목)
+const scriptOfDoc = (w, d) => d.script ? w.scripts.find(x => (x.title || '') === d.script) || null : null;
+function openScriptOf(did) {
+  const w = work(), d = w.docs.find(x => x.id === did); if (!d) return;
+  const sc = scriptOfDoc(w, d);
+  if (sc) { goWrite(sc.id); return; }
+  showModal(`<h2>대본 잇기</h2>
+    <p>'${esc(d.title || '제목 없음')}' 장면에 이을 대본을 골라 주세요. 다음부터는 바로 열려요.</p>
+    <div class="btns sc-pick">${w.scripts.map(x => `<button class="btn" data-pick="${x.id}">${esc(x.title || '제목 없음')}</button>`).join('')}
+      <button class="btn" data-pick="new">+ 새 대본 만들기</button></div>
+    <button class="btn close" data-close>닫기</button>`);
+  document.querySelector('.sc-pick').onclick = e => {
+    const b = e.target.closest('[data-pick]'); if (!b) return;
+    let sc = w.scripts.find(x => x.id === b.dataset.pick);
+    if (!sc) {
+      const names = new Set(w.scripts.map(x => x.title));
+      let t = d.title || '새 대본'; for (let k = 2; names.has(t); k++) t = `${d.title || '새 대본'} ${k}`;
+      sc = mkDoc(t); delete sc.updated; w.scripts.push(sc);
+    }
+    d.script = sc.title || undefined; closeModal(); save(); goWrite(sc.id);
+  };
+}
 $('full').onclick = e => {
   if (e.target.id === 'fullNotes') { data.fullNotes = e.target.checked; save(); renderFull(); return; }
-  const k = e.target.closest('[data-k]'); if (k) { data.fullKind = k.dataset.k; save(); renderFull(); $('full').scrollTop = 0; return; }
+  const wb = e.target.closest('[data-write]'); if (wb) { goWrite(wb.dataset.write); return; }
+  const sb = e.target.closest('[data-script]'); if (sb) { openScriptOf(sb.dataset.script); return; }
   if (getSelection().toString()) return;                        // 글을 긁어 고르는 중이면 열지 않기
   const s = e.target.closest('[data-open]'); if (s) { goWrite(s.dataset.open); return; }
   const n = e.target.closest('[data-note]');
@@ -3570,7 +3593,7 @@ function renderAll() {
   if (!listOf(w, data.docId)) data.docId = w?.docs[0]?.id || null;
   setPane(data.pane);
   openDoc(data.workId, data.docId);
-  setView(['write', 'full', 'board', 'line', 'notes', 'cast'].includes(data.view) ? data.view : 'write');
+  setView('full');                                      // 열면 늘 전체 화면부터 (쓰기는 장면 옆 (쓰기)로)
 }
 // index.html을 그냥 더블클릭해서 열면(글방 프로그램 없이) 저장할 곳이 없어요.
 // 예전 버전이 이 브라우저 안에 남긴 글이 있으면 백업 파일로 꺼낼 수 있게 해 줘요.
