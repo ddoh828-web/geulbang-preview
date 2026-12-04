@@ -851,6 +851,7 @@
     <div class="views" id="views">
       <button data-v="full">전체</button>
       <button data-v="board">플롯</button>
+      <button data-v="line">타임라인</button>
       <button data-v="cast">등장인물</button>
     </div>
     <span class="grow"></span>
@@ -1572,7 +1573,7 @@ const rows = (w, list) => list.map((d, i) => `
           <button class="del" data-del="${d.id}" title="삭제">✕</button>
         </div>`).join('');
 // 폴더 안 묶음: 줄거리 · 대본 · 플롯 · 타임라인 · 등장인물 (묶음 제목을 끌어서 순서를 바꿔요. 모든 폴더에 같은 순서)
-const SECS = { docs: '줄거리', scripts: '대본', board: '플롯', cast: '등장인물' };   // 타임라인은 플롯과 겹쳐서 뺐어요
+const SECS = { docs: '줄거리', scripts: '대본', board: '플롯', line: '타임라인', cast: '등장인물' };
 const SEC_IC = { docs: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>', scripts: '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M8 9.5h8M8 12.5h5"/>', board: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>', line: '<path d="M3.5 12h17"/><circle cx="7" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="17" cy="12" r="1.8"/>', cast: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5"/>' };
 const secOrder = () => { const o = (data.tord || []).filter(k => SECS[k]); return [...new Set([...o, ...Object.keys(SECS)])]; };
 function treeSec(w, k) {
@@ -2526,7 +2527,7 @@ function renderFull() {
     if (i === 0 || st[i] !== st[i - 1]) html += `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`;
     const when = whenOf(d), sc = scriptOfDoc(w, d);
     html += `<div class="fs ${d.id === data.docId ? 'on' : ''}" data-open="${d.id}" id="fs-${d.id}">
-      <h3>${i + 1}. ${d.title ? esc(d.title) : '제목 없음'}${when ? `<small>${esc(when)}</small>` : ''}<span class="fs-go"><button data-write="${d.id}" title="이 장면을 쓰기 화면에서 열기">쓰기</button><button data-script="${d.id}" title="${sc ? `대본 '${esc(sc.title || '제목 없음')}' 열기` : '이 장면에 대본을 잇거나 새로 만들기'}">대본${sc ? '' : ' +'}</button></span></h3>
+      <h3>${i + 1}. ${d.title ? esc(d.title) : '제목 없음'}${when ? `<small>${esc(when)}</small>` : ''}<span class="fs-go"><button data-script="${d.id}" title="${sc ? `대본 '${esc(sc.title || '제목 없음')}' 열기` : '이 장면에 대본을 잇거나 새로 만들기'}">대본${sc ? '' : ' +'}</button></span></h3>
       ${!d.body.trim() ? '<div class="tx none">(비어 있어요)</div>' : `<div class="tx lines">${linesHtml(d.body)}</div>`}</div>`;
   });
   if (!list.length) html += '<p class="hint">아직 글이 없어요.</p>';
@@ -2561,7 +2562,6 @@ function openScriptOf(did) {
 }
 $('full').onclick = e => {
   if (e.target.id === 'fullNotes') { data.fullNotes = e.target.checked; save(); renderFull(); return; }
-  const wb = e.target.closest('[data-write]'); if (wb) { goWrite(wb.dataset.write); return; }
   const sb = e.target.closest('[data-script]'); if (sb) { openScriptOf(sb.dataset.script); return; }
   if (getSelection().toString()) return;                        // 글을 긁어 고르는 중이면 열지 않기
   const s = e.target.closest('[data-open]'); if (s) { goWrite(s.dataset.open); return; }
