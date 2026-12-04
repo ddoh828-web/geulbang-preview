@@ -1,0 +1,26 @@
+@font-face { font-family: '함초롬바탕'; font-weight: 400; font-display: swap; src: local('함초롬바탕'), local('HCR Batang'), local('HCRBatang'), url('fonts/HANBatang.woff2') format('woff2'); }
+@font-face { font-family: '함초롬바탕'; font-weight: 700; font-display: swap; src: local('함초롬바탕 Bold'), local('HCR Batang Bold'), local('HCRBatang-Bold'), url('fonts/HANBatangB.woff2') format('woff2'); }
+@font-face { font-family: '함초롬돋움'; font-weight: 400; font-display: swap; src: local('함초롬돋움'), local('HCR Dotum'), local('HCRDotum'), url('fonts/HANDotum.woff2') format('woff2'); }
+@font-face { font-family: '함초롬돋움'; font-weight: 700; font-display: swap; src: local('함초롬돋움 Bold'), local('HCR Dotum Bold'), local('HCRDotum-Bold'), url('fonts/HANDotumB.woff2') format('woff2'); }
+@font-face { font-family: '나눔명조'; font-weight: 400; font-display: swap; src: local('나눔명조'), local('NanumMyeongjo'), url('fonts/NanumMyeongjo.woff2') format('woff2'); }
+@font-face { font-family: '나눔명조'; font-weight: 700; font-display: swap; src: local('나눔명조 Bold'), local('NanumMyeongjoBold'), local('NanumMyeongjo Bold'), url('fonts/NanumMyeongjoBold.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub바탕'; font-weight: 400; font-display: swap; src: local('KoPubWorld바탕체 Medium'), local('KoPubWorldBatang Medium'), local('KoPubWorldBatangMedium'), url('fonts/KoPubWorld-Batang-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub바탕'; font-weight: 700; font-display: swap; src: local('KoPubWorld바탕체 Bold'), local('KoPubWorldBatang Bold'), local('KoPubWorldBatangBold'), url('fonts/KoPubWorld-Batang-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub바탕'; font-weight: 300; font-display: swap; src: local('KoPubWorld바탕체 Light'), local('KoPubWorldBatang Light'), local('KoPubWorldBatangLight'), url('fonts/KoPubWorld-Batang-Light.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub돋움'; font-weight: 400; font-display: swap; src: local('KoPubWorld돋움체 Medium'), local('KoPubWorldDotum Medium'), local('KoPubWorldDotumMedium'), url('fonts/KoPubWorld-Dotum-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub돋움'; font-weight: 700; font-display: swap; src: local('KoPubWorld돋움체 Bold'), local('KoPubWorldDotum Bold'), local('KoPubWorldDotumBold'), url('fonts/KoPubWorld-Dotum-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'KoPub돋움'; font-weight: 300; font-display: swap; src: local('KoPubWorld돋움체 Light'), local('KoPubWorldDotum Light'), local('KoPubWorldDotumLight'), url('fonts/KoPubWorld-Dotum-Light.woff2') format('woff2'); }
+@font-face { font-family: '조선일보명조'; font-weight: 400; font-display: swap; src: local('조선일보명조'), local('Chosunilbo_myungjo'), local('ChosunilboNM'), local('조\xbc'), url('fonts/ChosunNm.woff2') format('woff2'); }
+@font-face { font-family: '조선100년체'; font-weight: 400; font-display: swap; src: local('조선100년체'), local('ChosunCentennial'), local('Chosun Centennial'), url('fonts/ChosunCentennial_otf.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 100 900; font-display: swap; src: local('Pretendard Variable'), local('PretendardVariable-Regular'), url('fonts/PretendardVariable.woff2') format('woff2'); }
+@font-face { font-family: '강원교육모두'; font-weight: 400; font-display: swap; src: local('강원교육모두 Light'), local('GangwonEduAll Light'), local('GangwonEduAllLight'), url('fonts/강원교육모두-Light.woff2') format('woff2'); }
+@font-face { font-family: '강원교육모두'; font-weight: 700; font-display: swap; src: local('강원교육모두 Bold'), local('GangwonEduAll Bold'), local('GangwonEduAllBold'), url('fonts/강원교육모두-Bold.woff2') format('woff2'); }
+@font-face { font-family: '강원교육새음'; font-weight: 400; font-display: swap; src: local('강원교육새음'), local('GangwonEduSaeeum Medium'), local('GangwonEduSaeeumMedium'), local('강원교육새음 Medium'), url('fonts/강원교육새음.woff2') format('woff2'); }
+@font-face { font-family: '강원교육튼튼'; font-weight: 400; font-display: swap; src: local('강원교육튼튼'), local('GangwonEduPower'), local('GangwonEduPowerExtraBold'), url('fonts/강원교육튼튼.woff2') format('woff2'); }
+@font-face { font-family: '강원교육현옥샘'; font-weight: 400; font-display: swap; src: local('강원교육현옥샘'), local('GangwonEduHyeonokT Medium'), local('GangwonEduHyeonokTMedium'), local('강원교육현옥샘 Medium'), url('fonts/강원교육현옥샘.woff2') format('woff2'); }
+@font-face { font-family: '바탕'; font-weight: 400; font-display: swap; src: local('Batang'), local('바탕'), url('fonts/HANBatang.woff2') format('woff2'); }
+@font-face { font-family: '바탕'; font-weight: 700; font-display: swap; src: local('Batang'), local('바탕'), url('fonts/HANBatangB.woff2') format('woff2'); }
+@font-face { font-family: '돋움'; font-weight: 400; font-display: swap; src: local('Dotum'), local('돋움'), url('fonts/HANDotum.woff2') format('woff2'); }
+@font-face { font-family: '돋움'; font-weight: 700; font-display: swap; src: local('Dotum'), local('돋움'), url('fonts/HANDotumB.woff2') format('woff2'); }
+@font-face { font-family: '맑은 고딕'; font-weight: 400; font-display: swap; src: local('Malgun Gothic'), local('맑은 고딕'), url('fonts/HANDotum.woff2') format('woff2'); }
+@font-face { font-family: '맑은 고딕'; font-weight: 700; font-display: swap; src: local('Malgun Gothic'), local('맑은 고딕'), url('fonts/HANDotumB.woff2') format('woff2'); }
