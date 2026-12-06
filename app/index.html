@@ -1487,6 +1487,16 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
 .st-tools small { color: var(--muted); font-size: 12px; }
 .st-tools kbd { font-size: 10.5px; color: var(--faint); white-space: nowrap; }
 @media (max-width: 600px) { .st-tools { grid-template-columns: 1fr; } }
+
+/* 줄거리 한 줄 · 플롯/등장인물 폴더 고르기 */
+.tree .grp.one { cursor: pointer; }
+.tree .grp.one::before { visibility: hidden; }
+.tree .grp.one.on { background: var(--sel); color: var(--ink); }
+.wsel { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 7px; color: var(--muted); font: 500 13px var(--sans); background: var(--paper, #fff); }
+.wsel svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
+.wsel select { border: 0; background: none; color: var(--ink); font: inherit; outline: none; max-width: 180px; cursor: pointer; }
+.wsel select option { color: #111; }
+#tabs .wsel { order: -1; margin: 0 8px 0 0; }
 </style>
 
 <aside class="side" id="side">
@@ -2276,10 +2286,11 @@ const secOrder = () => { const o = (data.tord || []).filter(k => SECS[k]); retur
 function treeSec(w, k) {
   if (k === 'cast') return '';                          // 등장인물은 사이드바 위 메뉴에 있어서 폴더 아래에는 빼요 (작가 요청)
   if (k === 'scripts' && !w.scripts.length) return '';  // 대본은 있을 때만 (장면 옆 (대본)에서 만들어요)
-  const key = `t:${w._name || w.id}:${k}`, shut = isShut(key), here = w.id === data.workId;   // 묶음 제목을 누르면 접고 펴기
+  const key = `o:${w._name || w.id}:${k}`, shut = !isShut(key), here = w.id === data.workId;   // 묶음은 처음엔 접혀 있고, 제목을 누르면 펼치기 (작가 요청)
   const sortable = k === 'docs' || k === 'scripts' || k === 'cast';
   const head = small => `<div class="grp tg ${shut ? 'shut' : ''}" data-shut="${esc(key)}" data-sec="${k}" draggable="true" title="눌러서 접고 펴기 · 끌어서 묶음 순서 바꾸기"><svg class="gi" viewBox="0 0 24 24">${SEC_IC[k]}</svg>${SECS[k]}<small>${small}</small>${sortable ? `<button class="srt" data-sort="${k}" data-w="${w.id}" title="정렬">⇅</button>` : ''}</div>`;
   const nav = (go, label, n, extra = '', on = false, dot = '', tail = '') => `<div class="doc nav ${on ? 'on' : ''}" data-go="${go}" data-w="${w.id}"${extra}>${dot}<span class="t">${label}</span><span class="n">${n}</span>${tail}</div>`;
+  if (k === 'docs') return `<div class="grp tg one ${here && data.view === 'story' ? 'on' : ''}" data-story="${w.id}" data-sec="docs" draggable="true" title="눌러서 줄거리 한 페이지 열기 · 끌어서 묶음 순서 바꾸기"><svg class="gi" viewBox="0 0 24 24">${SEC_IC.docs}</svg>줄거리<small>장면 ${w.docs.length}</small></div>`;   // 줄거리는 장면 목록 없이 한 페이지로
   if (k === 'docs' || k === 'scripts') return head(w[k].length) + (shut ? '' : `${rows(w, w[k])}<button class="add-doc" data-add="${w.id}"${k === 'scripts' ? ' data-kind="script"' : ''}>${k === 'docs' ? '+ 새 글' : '+ 새 대본'}</button>`);
   if (k === 'board') {
     const st = stagesOf(w);
@@ -2366,6 +2377,15 @@ $('tree').onclick = e => {
   if (srt) { sortMenu(srt); return; }
   const mv = t.closest('[data-mv]');
   if (mv) { const r = mv.closest('.doc'); moveItem(findWork(r.dataset.w), r.dataset.d || r.dataset.note, +mv.dataset.mv); return; }
+  const sty = t.closest('[data-story]');
+  if (sty) {                                            // 줄거리 → 그 폴더의 줄거리 한 페이지
+    const w = findWork(sty.dataset.story);
+    if (w.id !== data.workId) openDoc(w.id, w.docs[0]?.id || w.scripts[0]?.id);
+    if (w.docs.length) openStory(data.docId && w.docs.some(d => d.id === data.docId) ? data.docId : w.docs[0].id); else setView('story');
+    $('story').scrollTop = 0; renderTree();
+    if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
+    return;
+  }
   const sh = t.closest('[data-shut]');
   if (sh) { setShut(sh.dataset.shut, !isShut(sh.dataset.shut)); renderTree(); return; }
   const more = t.closest('[data-wmore]');
@@ -3170,10 +3190,10 @@ const curNote = () => { const w = work(), k = nk(); return w ? (w[k.key].find(n 
 function renderNotes() {
   setTimeout(setCrumb, 0);
   const w = work(), n = curNote(), k = nk();
-  $('tabs').innerHTML = w ? w[k.key].map(x => `<button class="tab ${x === n ? 'on' : ''}" data-n="${x.id}">${esc(x.title || '제목 없음')}</button>`).join('')
+  $('tabs').innerHTML = (k.key === 'cast' ? workSel() : '') + (w ? w[k.key].map(x => `<button class="tab ${x === n ? 'on' : ''}" data-n="${x.id}">${esc(x.title || '제목 없음')}</button>`).join('')
     + `<button class="tab add" data-n="+">${k.add}</button>`
     + (n ? '' : `<p style="color:var(--muted);font-size:13px;margin:14px 0 0;width:100%">아직 ${k.what}${k.key === 'cast' ? '이' : '가'} 없어요. 위의 <b>${k.add}</b>를 눌러 만드세요.${k.key === 'cast' ? ' 대본의 이름 단추가 여기서 만들어져요.' : ''}</p>`)
-    : '<p style="color:var(--muted);font-size:13px;margin:0">폴더를 먼저 골라 주세요.</p>';
+    : '<p style="color:var(--muted);font-size:13px;margin:0">폴더를 먼저 골라 주세요.</p>');
   $('noteTitle').placeholder = k.title; $('noteDel').textContent = k.del;
   $('noteBody').style.setProperty('--ph', JSON.stringify(k.body));
   const isCast = k.key === 'cast';
@@ -3740,7 +3760,13 @@ $('spResize').onpointerdown = e => {
 // 플롯 안의 보는 방법들 (위쪽 '플롯' 단추 하나 안에서 바꿔 봐요)
 const PLOTV = [['cards', '카드'], ['table', '표'], ['line', '타임라인'], ['board', '순서도'], ['jm', '인물 여정']];
 const isPlot = v => PLOTV.some(p => p[0] === v);
-const plotTabs = () => `<div class="ptabs">${PLOTV.map(([k, l]) => `<button data-pv="${k}" class="${data.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const workSel = () => data.works.length ? `<label class="wsel" title="이 화면에서 볼 폴더 고르기"><svg viewBox="0 0 24 24"><path d="M3.5 6.5A1.5 1.5 0 015 5h4.5l2 2H19a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0119 19H5a1.5 1.5 0 01-1.5-1.5z"/></svg><select data-wsel>${data.works.map(w => `<option value="${w.id}" ${w.id === data.workId ? 'selected' : ''}>${esc(w.title || '이름 없는 폴더')}</option>`).join('')}</select></label>` : '';
+document.addEventListener('change', e => {              // 플롯·등장인물에서 폴더를 바꾸면 그 폴더 내용으로
+  const s = e.target.closest?.('[data-wsel]'); if (!s) return;
+  const w = findWork(s.value); if (!w || w.id === data.workId) return;
+  openDoc(w.id, w.docs[0]?.id || w.scripts[0]?.id); setView(data.view); renderTree(); save();
+});
+const plotTabs = () => `<div class="ptabs">${PLOTV.map(([k, l]) => `<button data-pv="${k}" class="${data.view === k ? 'on' : ''}">${l}</button>`).join('')}${workSel()}</div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) { setView(b.dataset.pv); (b.dataset.pv === 'line' || b.dataset.pv === 'jm' ? $('line') : $('board')).scrollTop = 0; } });
 function setView(v) {
   const page = x => x === 'notes' || x === 'cast';
@@ -3753,6 +3779,7 @@ function setView(v) {
   $('board').hidden = !['board', 'table', 'cards'].includes(v); $('line').hidden = !['line', 'jm'].includes(v); $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
   $('ribbon').hidden = !(v === 'write' || v === 'story' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
   $('views').querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'board' ? isPlot(v) : b.dataset.v === v));
+  $('tree').querySelectorAll('[data-story]').forEach(g => g.classList.toggle('on', v === 'story' && g.dataset.story === data.workId));
   $('plotSub').querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === v));
   sideBadges();
   if (v !== 'write' && listening) stopMic();
