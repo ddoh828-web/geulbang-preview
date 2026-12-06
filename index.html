@@ -1511,6 +1511,32 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
 .wsel select { border: 0; background: none; color: var(--ink); font: inherit; outline: none; max-width: 180px; cursor: pointer; }
 .wsel select option { color: #111; }
 #tabs .wsel { order: -1; margin: 0 8px 0 0; }
+
+/* 폴더 안 문서 목록 (일반·줄거리·대본·소설) · 종류 단추 · 한 덩어리 줄거리 */
+.tree .mx { padding-left: 30px; gap: 7px; }
+.tree .mx .gi { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--faint); }
+.tree .mx .t { flex: 1 1 auto !important; min-width: 0; font-family: var(--sans); font-size: 13.5px; }
+.tree .mx .del { margin-left: 2px; order: 9 !important; }
+.tree .mx .n { flex: none; }
+.tree .mx .del { display: grid !important; place-items: center; width: 18px; height: 18px; padding: 0; border-radius: 4px; font-size: 10px; opacity: .35; flex: none; }
+.tree .mx:hover .del { opacity: .8; }
+.tree .mx .del:hover { opacity: 1; color: #d44c47; background: var(--hov); }
+.tree .mx.drop { box-shadow: inset 0 2px 0 var(--accent); }
+.tree .mx.drop-a { box-shadow: inset 0 -2px 0 var(--accent); }
+.tree .mx[draggable="true"] { cursor: pointer; }
+.mx-empty { margin: 4px 0 2px 30px; font: 12.5px var(--sans); color: var(--faint); }
+.kbar { display: flex; align-items: center; justify-content: center; gap: 2px; margin: 4px auto 14px; font: 13px var(--sans); color: var(--muted); }
+.kbar span { margin-right: 6px; font-size: 12px; color: var(--faint); }
+.kbar button { padding: 4px 11px; border-radius: 6px; color: var(--muted); font: 500 13px var(--sans); }
+.kbar button:hover { background: var(--hov); color: var(--ink); }
+.kbar button.on { background: var(--sel); color: var(--ink); }
+#story > .kbar { margin-top: 14px; }
+.spage.one .ss-ed { min-height: 50vh; }
+.nov-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; font: 13px var(--sans); color: var(--muted); }
+.nov-h b { font: 700 15px var(--sans); color: var(--accent); }
+.note.novel #noteBody { line-height: 1.95; }
+.page.note.novel { padding-top: 48px !important; }
+.note.novel #noteBody > div:not(:has(> br:only-child)) + div { margin-top: .55em; }
 </style>
 
 <aside class="side" id="side">
@@ -1633,8 +1659,10 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
   <div class="cal" id="cal" hidden></div>
   <div class="memo" id="notes" hidden>
     <div class="tabs" id="tabs"></div>
+    <div id="kbarN"></div>
     <div class="page note" id="note">
       <div class="cav-wrap" id="cavWrap" hidden><button class="cav" id="cav" title="사진 넣기·바꾸기"></button><button class="cav-x" id="cavX" title="사진 빼기">×</button><input type="file" id="cavFile" accept="image/*" hidden></div>
+      <div class="nov-h" id="novH" hidden></div>
       <input class="title" id="noteTitle" placeholder="메모 제목" maxlength="60">
       <p class="hint" id="castHint" hidden style="margin:-14px 0 18px">이름을 <b>남편/아버지</b>처럼 /로 나눠 적으면 둘 다 같은 사람으로 알아봐요. 대본의 이름 단추와 타임라인 인물 줄이 여기서 만들어져요.</p>
       <div class="cprops" id="cprops" hidden></div>
@@ -1650,6 +1678,7 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
   </div>
   <div class="wrow" id="wrow">
     <div class="scroll" id="scroll">
+      <div id="kbarW"></div>
       <div class="page" id="page">
         <input class="title" id="title" placeholder="제목" maxlength="200">
         <div class="body ed lines" id="body" contenteditable="true" spellcheck="false" lang="ko" data-mode="md"></div>
@@ -2099,7 +2128,7 @@ function uniq(base, taken, ext = '') {        // 이름이 겹치면 '이름 (2)
   while (taken.has(n.toLowerCase())) n = `${base} (${i++})${ext}`;
   return n;
 }
-const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, plotShut: data.plotShut, rail: data.rail, pnum: data.pnum, lay: data.lay, panes: data.panes, splitWs: data.splitWs, worksShut: data.worksShut, worksName: data.worksName, fullKind: data.fullKind, opt: data.opt, range: data.range });
+const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, plotShut: data.plotShut, rail: data.rail, pnum: data.pnum, lay: data.lay, panes: data.panes, splitWs: data.splitWs, worksShut: data.worksShut, worksName: data.worksName, openW: data.works.filter(w => w.open && w._name).map(w => w._name), fullKind: data.fullKind, opt: data.opt, range: data.range });
 
 // 메모리의 글 → 폴더 (바뀐 것만 씀)
 async function writeFolder() {
@@ -2114,9 +2143,10 @@ async function writeFolder() {
     await writeItems(await w._dir.getDirectoryHandle(NOTES, { create: true }), w.notes);
     if (w.scripts.length) await writeItems(await w._dir.getDirectoryHandle(SCRIPTS, { create: true }), w.scripts, true);   // 대본·인물은 쓸 때만 폴더를 만들어요
     if (w.cast.length) await writeItems(await w._dir.getDirectoryHandle(CAST, { create: true }), w.cast);
-    const meta = JSON.stringify({ 제목: w.title, 원고: w.docs.map(d => ({ 파일: d._file, 제목: d.title, ...extrasOut(d) })), 노트: w.notes.map(n => ({ 파일: n._file, 제목: n.title })),
+    const meta = JSON.stringify({ 제목: w.title, 원고: w.docs.map(d => ({ 파일: d._file, 제목: d.title, ...extrasOut(d) })), 노트: w.notes.map(n => ({ 파일: n._file, 제목: n.title, ...(n.kind ? { 종류: n.kind } : {}) })),
       ...(w.cast.length ? { 인물: w.cast.map(n => ({ 파일: n._file, 제목: n.title, ...(n.photo ? { 사진: n.photo } : {}), ...(n.tags?.length ? { 태그: n.tags } : {}), ...(n.desc ? { 설명: n.desc } : {}) })) } : {}),
-      ...(w.scripts.length ? { 대본: w.scripts.map(n => ({ 파일: n._file, 제목: n.title })) } : {}) }, null, 2) + '\n';
+      ...(w.scripts.length ? { 대본: w.scripts.map(n => ({ 파일: n._file, 제목: n.title })) } : {}),
+      ...(w.mix?.length ? { 목록: mixKeys(w) } : {}) }, null, 2) + '\n';
     if (meta !== w._meta) { await FS.write(w._dir, META, meta); w._meta = meta; }
   }
 }
@@ -2185,13 +2215,15 @@ async function scanFolder() {
     let meta = null;
     const m = await FS.read(h, META);
     if (m) try { meta = JSON.parse(m.text); } catch (_) {}     // 고치는 중이라 깨져 있으면 이번엔 건너뛰기
-    if (meta && m.text !== w._meta) { w._meta = m.text; if (meta.제목 != null && String(meta.제목) !== w.title) { w.title = String(meta.제목); touched = true; } }
+    let mixNew = false;
+    if (meta && m.text !== w._meta) { mixNew = true; w._mixRaw = Array.isArray(meta.목록) ? meta.목록 : null; w._meta = m.text; if (meta.제목 != null && String(meta.제목) !== w.title) { w.title = String(meta.제목); touched = true; } }
     const subs = new Set((await FS.list(h)).filter(([, x]) => x.kind === 'directory').map(([n]) => n));   // 없는 폴더(예: 아직 안 쓴 대본)는 묻지 않기
     for (const [key, sub, list] of [['docs', DOCS, meta?.원고], ['notes', NOTES, meta?.노트], ['scripts', SCRIPTS, meta?.대본], ['cast', CAST, meta?.인물]]) {
       const r = subs.has(sub) ? await scanItems(h, sub, list, w[key], changed, !meta)
         : { items: w[key].filter(x => !x._file), touched: w[key].some(x => x._file) };
       if (r.touched) { w[key] = r.items; touched = true; }
     }
+    if (mixNew) { const mx = resolveMix(w); if (JSON.stringify(mx) !== JSON.stringify(w.mix || null)) { w.mix = mx; touched = true; } }
     works.push(w);
   }
   const fresh = data.works.filter(w => !w._name);              // 아직 폴더에 안 쓴 새 작품은 그대로 두기
@@ -2233,6 +2265,10 @@ async function scanItems(wdir, sub, list, prev, changed, keepOrder) {
           : e[j] == null || e[j] === '' ? undefined : String(e[j]);
         if (v !== x[k]) { x[k] = v; touched = true; }
       }
+    }
+    if (sub === NOTES) {                            // 문서 종류: 일반(없음) · 소설
+      const kd = entries.get(n)?.종류 === '소설' ? '소설' : undefined;
+      if (kd !== x.kind) { x.kind = kd; touched = true; }
     }
     if (sub === CAST && entries.has(n)) {           // 인물 사진·태그·설명 (작품.json)
       const e = entries.get(n), photo = e.사진 ? String(e.사진) : undefined, desc = e.설명 ? String(e.설명) : undefined;
@@ -2381,12 +2417,18 @@ function renderTree() {
         <span class="t">${w.title ? esc(w.title) : '이름 없는 폴더'}</span>
         <button class="more" data-wmore="${w.id}" title="이름 바꾸기·삭제">⋯</button>
       </div>
-      ${w.open ? `<div class="kids">${secOrder().map(k => treeSec(w, k)).join('')}</div>` : ''}
+      ${w.open ? `<div class="kids">${mixRows(w)}<button class="add-doc" data-newdoc="${w.id}">+ 새 문서</button></div>` : ''}
     </div>`).join('') || '<p style="padding:10px 14px;color:var(--muted);font-size:13px">+ 새 폴더를 눌러 시작하세요.</p>';
   renderThumbs();
 }
 $('tree').onclick = e => {
   const t = e.target;
+  const mxd = t.closest('[data-mxdel]');
+  if (mxd) { e.stopPropagation(); mixDelete(findWork(mxd.closest('[data-mx]').dataset.w), mxd.dataset.mxdel); return; }
+  const mx = t.closest('[data-mx]');
+  if (mx) { openMix(findWork(mx.dataset.w), mx.dataset.mx); return; }
+  const nd = t.closest('[data-newdoc]');
+  if (nd) { newDocIn(findWork(nd.dataset.newdoc)); return; }
   const srt = t.closest('[data-sort]');
   if (srt) { sortMenu(srt); return; }
   const mv = t.closest('[data-mv]');
@@ -2606,12 +2648,151 @@ $('tree').ondrop = e => {
 };
 $('tree').ondragend = () => { drag = null; secDrag = null; renderTree(); };
 
+// ───────── 폴더 안 문서: 일반 · 줄거리 · 대본 · 소설을 한 목록으로 (작가 요청) ─────────
+// 파일 자리는 그대로: 일반·소설 = 노트/ (소설은 작품.json "노트" 항목에 "종류": "소설"), 줄거리 = 원고/ 장면 파일들(폴더마다 하나), 대본 = 대본/
+// 목록 순서는 작품.json "목록": ["노트/세계관.md", "원고", "대본/1장.md"]
+const DOC_T = { note: ['일반', '<path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>'], story: ['줄거리', '<path d="M5 6h14M5 10h14M5 14h14M5 18h9"/>'],
+  script: ['대본', '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M8 9.5h8M8 12.5h5"/>'], novel: ['소설', '<path d="M4 5.5c2.5-1.3 5.5-1.3 8 0v14c-2.5-1.3-5.5-1.3-8 0z"/><path d="M12 5.5c2.5-1.3 5.5-1.3 8 0v14c-2.5-1.3-5.5-1.3-8 0z"/>'] };
+const hasStory = w => w.docs.some(d => d.body.trim() || d.title);
+function mixList(w) {
+  const all = [...w.notes.filter(n => n.title !== '빠른 메모' || n.body.trim()).map(x => ({ t: x.kind === '소설' ? 'novel' : 'note', id: x.id, x })),
+    ...(hasStory(w) ? [{ t: 'story', id: 'story' }] : []), ...w.scripts.map(x => ({ t: 'script', id: x.id, x }))];
+  const by = new Map(all.map(m => [m.id, m])), out = [];
+  for (const id of w.mix || []) { const m = by.get(id); if (m) { out.push(m); by.delete(id); } }
+  return [...out, ...by.values()];
+}
+const mixKeys = w => (w.mix || []).map(id => { if (id === 'story') return '원고'; const n = w.notes.find(x => x.id === id); if (n) return n._file && '노트/' + n._file; const c = w.scripts.find(x => x.id === id); return c?._file && '대본/' + c._file; }).filter(Boolean);
+const resolveMix = w => w._mixRaw ? w._mixRaw.map(t => t === '원고' ? 'story' : String(t).startsWith('노트/') ? w.notes.find(x => x._file === String(t).slice(3))?.id : String(t).startsWith('대본/') ? w.scripts.find(x => x._file === String(t).slice(3))?.id : null).filter(Boolean) : null;
+const novelNo = (w, x) => mixList(w).filter(m => m.t === 'novel').findIndex(m => m.x === x) + 1;
+function mixRows(w) {
+  const here = w.id === data.workId, v = data.view, list = mixList(w);
+  if (!list.length) return '<p class="mx-empty">아직 문서가 없어요</p>';
+  return list.map(m => {
+    const on = here && (m.t === 'story' ? v === 'story' : m.t === 'script' ? v === 'write' && data.docId === m.id : v === 'notes' && curNote()?.id === m.id);
+    const title = m.t === 'story' ? '줄거리' : (m.x.title ? esc(m.x.title) : '<span style="color:var(--muted)">제목 없음</span>');
+    const small = m.t === 'story' ? `장면 ${w.docs.length}` : m.t === 'novel' ? `${novelNo(w, m.x)}화` : m.t === 'script' ? '대본' : '';
+    return `<div class="doc mx ${on ? 'on' : ''}" data-w="${w.id}" data-mx="${m.id}" draggable="true" title="${DOC_T[m.t][0]} · 끌어서 순서 바꾸기"><svg class="gi" viewBox="0 0 24 24">${DOC_T[m.t][1]}</svg><span class="t">${title}</span><small class="n">${small}</small><button class="del" data-mxdel="${m.id}" title="삭제">✕</button></div>`;
+  }).join('');
+}
+function openMix(w, id) {
+  if (!w) return;
+  const m = mixList(w).find(x => x.id === id); if (!m) return;
+  if (w.id !== data.workId) openDoc(w.id, m.t === 'script' ? id : (w.docs[0]?.id || w.scripts[0]?.id || null));
+  if (m.t === 'story') { storySig = ''; openStory(data.docId && w.docs.some(d => d.id === data.docId) ? data.docId : w.docs[0].id); $('story').scrollTop = 0; }
+  else if (m.t === 'script') { openDoc(w.id, id); setView('write'); }
+  else { data.sel_notes = id; setView('notes'); }
+  save(); renderTree();
+  if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
+}
+function newDocIn(w) {
+  if (!w) return;
+  if (!w.mix?.length) w.mix = mixList(w).map(m => m.id);
+  const n = { id: uid(), title: '', body: '' }; w.notes.push(n); w.mix.push(n.id); w.open = true;
+  if (w.id !== data.workId) openDoc(w.id, w.docs[0]?.id || w.scripts[0]?.id || null);
+  data.sel_notes = n.id; setView('notes'); save(); renderTree(); $('noteTitle').focus();
+  if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
+}
+function removeItem(w, t, x) {                           // 일반·소설·대본 하나 빼기 (파일은 휴지통으로)
+  const sc = t === 'script', list = sc ? w.scripts : w.notes, i = list.indexOf(x);
+  if (i >= 0) list.splice(i, 1);
+  unlink(w, sc ? SCRIPTS : NOTES, x);
+}
+async function mixDelete(w, id) {
+  const m = w && mixList(w).find(x => x.id === id); if (!m) return;
+  const name = m.t === 'story' ? `줄거리(장면 ${w.docs.length}개)` : `'${m.x.title || '제목 없음'}'`;
+  if (!await ask(`${name}을(를) 삭제할까요?\n왼쪽 아래 휴지통에서 다시 살릴 수 있어요.`, { ok: '삭제', danger: true })) return;
+  const showing = w.id === data.workId && (m.t === 'story' ? data.view === 'story' : m.t === 'script' ? data.view === 'write' && data.docId === id : data.view === 'notes' && curNote() === m.x);
+  if (m.t === 'story') { w.docs.forEach(d => unlink(w, DOCS, d)); w.docs = []; storySig = ''; }
+  else removeItem(w, m.t, m.x);
+  if (w.mix) w.mix = w.mix.filter(x => x !== id);
+  if (w.id === data.workId && !listOf(w, data.docId)) data.docId = w.docs[0]?.id || w.scripts[0]?.id || null;
+  if (showing) setView('home');
+  save(); renderTree(); toast('삭제했어요 · 휴지통에서 되살릴 수 있어요');
+}
+// 문서 종류 바꾸기 (문서 위쪽 '종류' 단추)
+const KIND_BTNS = [['note', '일반'], ['story', '줄거리'], ['script', '대본'], ['novel', '소설']];
+const kbarHtml = t => `<div class="kbar"><span>종류</span>${KIND_BTNS.map(([k, l]) => `<button data-kto="${k}" class="${k === t ? 'on' : ''}" title="${l} 문서로 바꾸기">${l}</button>`).join('')}</div>`;
+const scriptToMd = b => b.split('\n').map(l => l.replace(/^([^\t]+)\t+/, '**$1** ')).join('\n');
+const mdToScript = b => b.split('\n').map(l => l.replace(/^\*\*(.+?)\*\* ?/, '$1\t')).join('\n');
+function autoTitle(l) {                                   // 새 장면 이름: 문단 앞부분 (파일 이름이 돼요)
+  let t = plainOf(l || '').replace(/\s+/g, ' ').trim();
+  if (t.length > 16) { const c = t.slice(0, 16), sp = c.lastIndexOf(' '); t = sp > 6 ? c.slice(0, sp) : c; }
+  return t.replace(/[.,!?…·~"'“”‘’]+$/, '');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-kto]'); if (!b) return;
+  const w = work(); if (!w) return;
+  let from, x;
+  if (data.view === 'story') from = 'story';
+  else if (data.view === 'notes') { x = curNote(); if (!x) return; from = x.kind === '소설' ? 'novel' : 'note'; }
+  else if (data.view === 'write' && isScript(cur())) { x = cur(); from = 'script'; }
+  if (!from || from === b.dataset.kto) return;
+  await convertDoc(w, from, x, b.dataset.kto);
+});
+async function convertDoc(w, from, x, to) {
+  if (!w.mix?.length) w.mix = mixList(w).map(m => m.id);
+  const swap = (a, c) => { const i = w.mix.indexOf(a); if (i >= 0) w.mix[i] = c; else w.mix.push(c); };
+  const L = l => KIND_BTNS.find(k => k[0] === l)[1];
+  if (from !== 'story' && from !== 'script' && to !== 'story' && to !== 'script') {          // 일반 ↔ 소설
+    x.kind = to === 'novel' ? '소설' : undefined; save(); renderNotes(); renderTree(); toast(`${L(to)} 문서로 바꿨어요`); return;
+  }
+  if (to === 'story') {
+    if (hasStory(w)) { toast('이 폴더에는 이미 줄거리가 있어요. 줄거리는 폴더마다 하나예요'); return; }
+    const lines = (from === 'script' ? scriptToMd(x.body) : x.body).split('\n').filter(l => l.trim());
+    w.docs.forEach(d => unlink(w, DOCS, d));
+    w.docs = (lines.length ? lines : ['']).map((l, i) => { const d = mkDoc(autoTitle(l) || x.title || '장면'); d.body = l; if (i === 0) d.stage = '발단'; return d; });
+    removeItem(w, from, x); swap(x.id, 'story');
+    storySig = ''; save(); renderTree(); openStory(w.docs[0].id);
+    toast(`줄거리로 바꿨어요 · 문단 ${w.docs.length}개가 플롯의 장면 ${w.docs.length}개가 돼요`); return;
+  }
+  let n;
+  if (from === 'story') {
+    if (!await ask(`줄거리(장면 ${w.docs.length}개)를 ${L(to)} 문서 하나로 합칠까요?\n장면마다 적어 둔 플롯 정보(단계·요약·때)는 없어지고, 장면 파일은 휴지통으로 가요.`, { ok: '합치기' })) return;
+    n = { id: uid(), title: w.title ? `${w.title} 줄거리` : '줄거리', body: w.docs.map(d => d.body).filter(b => b.trim()).join('\n'), updated: Date.now() };
+    w.docs.forEach(d => unlink(w, DOCS, d)); w.docs = []; storySig = ''; swap('story', n.id);
+  } else {
+    n = { id: x.id, title: x.title, body: x.body, updated: Date.now() };
+    removeItem(w, from, x); swap(x.id, n.id);
+  }
+  if (to === 'script') {
+    if (from !== 'script') n.body = mdToScript(n.body);
+    w.scripts.push(n); save(); openDoc(w.id, n.id); setView('write');
+  } else {
+    if (from === 'script') n.body = scriptToMd(n.body);
+    if (to === 'novel') n.kind = '소설';
+    w.notes.push(n); data.sel_notes = n.id; save(); setView('notes');
+  }
+  if (!listOf(w, data.docId)) data.docId = w.docs[0]?.id || w.scripts[0]?.id || null;
+  renderTree(); toast(`${L(to)} 문서로 바꿨어요`);
+}
+// 끌어서 순서 바꾸기 (같은 폴더 안에서, 위·아래 버튼 대신)
+let mdrag = null;
+$('tree').ondragstart = e => {
+  const r = e.target.closest?.('[data-mx]'); mdrag = r ? { w: r.dataset.w, id: r.dataset.mx } : null;
+  if (mdrag) { e.dataTransfer.setData('text/plain', mdrag.id); e.dataTransfer.effectAllowed = 'move'; }
+};
+const mdropAt = (e, r) => e.clientY > r.getBoundingClientRect().top + r.offsetHeight / 2;
+$('tree').ondragover = e => {
+  document.querySelectorAll('.doc.drop, .doc.drop-a').forEach(x => x.classList.remove('drop', 'drop-a'));
+  const r = e.target.closest('[data-mx]');
+  if (!mdrag || !r || r.dataset.w !== mdrag.w || r.dataset.mx === mdrag.id) return;
+  e.preventDefault(); r.classList.add(mdropAt(e, r) ? 'drop-a' : 'drop');
+};
+$('tree').ondrop = e => {
+  const r = e.target.closest('[data-mx]');
+  if (!mdrag || !r || r.dataset.w !== mdrag.w || r.dataset.mx === mdrag.id) return;
+  e.preventDefault();
+  const w = findWork(mdrag.w), o = mixList(w).map(m => m.id).filter(x => x !== mdrag.id);
+  o.splice(o.indexOf(r.dataset.mx) + (mdropAt(e, r) ? 1 : 0), 0, mdrag.id);
+  w.mix = o; mdrag = null; save(); renderTree();
+};
+$('tree').ondragend = () => { mdrag = null; renderTree(); };
+
 function openDoc(workId, docId) {
   if (!navMoving && data.docId && data.docId !== docId) { navBack.push([data.workId, data.docId]); if (navBack.length > 50) navBack.shift(); navFwd.length = 0; }
   const workChanged = data.workId !== workId;
   data.workId = workId; data.docId = docId; thumbP = 0;
   const w = work(), d = cur();
-  if (w) w.open = true;
   $('page').hidden = !d; $('empty').hidden = !!d;
   const sc = isScript(d);
   const b = $('body');
@@ -2643,6 +2824,8 @@ function setCrumb() {                                  // 위쪽에 지금 어�
     const n = (v === 'cast' || v === 'notes') ? curNote() : null;
     parts.push(VN[v]); if (n) parts.push(n.title || '제목 없음');
   }
+  const kb = v === 'write' && isScript(d) ? kbarHtml('script') : '';
+  if ($('kbarW').innerHTML !== kb) $('kbarW').innerHTML = kb;
   $('crumb').innerHTML = parts.map((x, i) => `<span class="${i === parts.length - 1 ? 'here' : ''}">${esc(x)}</span>`).join('<i>›</i>');
   document.title = d?.title ? `${d.title} · 글방` : '글방';
 }
@@ -3210,16 +3393,24 @@ function renderNotes() {
     : '<p style="color:var(--muted);font-size:13px;margin:0">폴더를 먼저 골라 주세요.</p>');
   $('noteTitle').placeholder = k.title; $('noteDel').textContent = k.del;
   $('noteBody').style.setProperty('--ph', JSON.stringify(k.body));
-  const isCast = k.key === 'cast';
+  const isCast = k.key === 'cast', nov = !isCast && n?.kind === '소설';
+  $('tabs').hidden = !isCast;                                       // 문서는 왼쪽 목록에서 골라요 (위쪽 탭은 인물만)
+  $('kbarN').innerHTML = !isCast && n ? kbarHtml(nov ? 'novel' : 'note') : '';
+  $('note').classList.toggle('novel', nov); $('novH').hidden = !nov; if (nov) novHead();
   $('note').classList.toggle('cast', isCast);
   $('castHint').hidden = !isCast || !!n?.title;
   $('cavWrap').hidden = $('cprops').hidden = $('cplus').hidden = !isCast; $('cmenu').hidden = true;
   $('note').hidden = !n;
   if (n) { $('noteTitle').value = n.title; edSet($('noteBody'), n.body); if (isCast) renderCastProps(n); growNote(); }
 }
+function novHead() {                                       // 소설(회차 연재): 몇 화인지 · 글자 수(공백 포함/제외)
+  const w = work(), n = curNote(); if (!w || !n || n.kind !== '소설') return;
+  const t = plainOf(n.body);
+  $('novH').innerHTML = `<b>${novelNo(w, n)}화</b><span>공백 포함 ${fmt(cntWith(t))}자 · 공백 제외 ${fmt(cntNo(t))}자</span>`;
+}
 function growNote() {
   if (!data || $('notes').hidden) return;
-  if (data.view !== 'cast') { paginate($('note'), $('noteTitle'), $('noteBody'), $('notes')); return; }
+  if (data.view !== 'cast' && curNote()?.kind !== '소설') { paginate($('note'), $('noteTitle'), $('noteBody'), $('notes')); return; }
   const page = $('note'), to = $('noteBody');                     // 인물 페이지는 용지 모양 없이 노션 페이지처럼
   if (!composing) { to.querySelectorAll('.psp').forEach(x => x.remove()); for (const d of to.children) if (d.style.paddingTop) d.style.paddingTop = ''; }
   page.classList.remove('sheets'); page.style.minHeight = ''; page.querySelector(':scope > .pmarks')?.remove();
@@ -3280,7 +3471,7 @@ $('tabs').onclick = e => {
   save();
 };
 $('noteTitle').oninput = () => { const n = curNote(); n.title = $('noteTitle').value; n._rename = true; save(); $('tabs').querySelector('.on').textContent = n.title || '제목 없음'; clearTimeout(n._tt); n._tt = setTimeout(renderTree, 300); };
-$('noteBody').addEventListener('changed', () => { const n = curNote(); if (!n) return; n.body = edText($('noteBody')); growNote(); save(); splitSync(n); });
+$('noteBody').addEventListener('changed', () => { const n = curNote(); if (!n) return; n.body = edText($('noteBody')); growNote(); save(); splitSync(n); if (n.kind === '소설') novHead(); });
 $('noteDel').onclick = async () => {
   const w = work(), n = curNote(), k = nk();
   if (!await ask(`'${n.title || '제목 없음'}' ${k.what}을(를) 삭제할까요?`, { ok: '삭제', danger: true })) return;
@@ -3623,69 +3814,94 @@ $('home').onclick = e => {
 };
 
 // ───────── 줄거리 한 페이지: 장면을 나누지 않고 이어서 보고 쓰기 (파일은 장면마다 그대로) ─────────
-const storyEds = new Map(); let storySig = '';
+let storyEd = null, storySig = '', sLines = [], sOwn = [];   // 한 덩어리 편집기와, 줄마다 어느 장면 파일인지
+const storyEds = { get: () => storyEd, clear() {} };
+function storyModel(w) {                                   // 장면 파일들 → 줄 목록 (빈 장면도 빈 줄 하나)
+  const L = [], O = [];
+  for (const d of w.docs) (d.body ? d.body.split('\n') : ['']).forEach(l => { L.push(l); O.push(d.id); });
+  return [L, O];
+}
+const storyTotal = () => { const w = work(); if (w && $('spTotal')) $('spTotal').textContent = `장면 ${w.docs.length}개 · ${fmt(w.docs.reduce((n, x) => n + cntWith(plainOf(x.body)), 0))}자`; };
 function renderStory(force) {
   const S = $('story'), w = work();
-  if (!w) { S.innerHTML = noWork; storySig = ''; storyEds.clear(); return; }
-  const st = stagesOf(w), sig = w.id + '|' + w.docs.map((d, i) => d.id + ':' + st[i]).join(',');
+  if (!w) { S.innerHTML = noWork; storySig = ''; storyEd = null; return; }
+  const sig = w.id + '|' + w.docs.map(d => d.id).join(',');
   if (!force && sig === storySig && S.querySelector('.spage')) { syncStory(); return; }
-  storySig = sig; storyEds.clear();
-  const total = w.docs.reduce((n, d) => n + cntWith(plainOf(d.body)), 0);
-  S.innerHTML = `<div class="spage ${data.pnum ? 'pnum' : ''}"><div class="sp-head"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
-    <span class="sp-meta"><span id="spTotal">장면 ${w.docs.length}개 · ${fmt(total)}자</span><button class="sp-pn ${data.pnum ? 'on' : ''}" id="pnBtn" title="문단마다 옆에 번호 붙이기">¶ 단락 번호</button></span></div></div>`;
-  const P = S.firstChild;
-  w.docs.forEach((d, i) => {
-    if (i === 0 || st[i] !== st[i - 1]) P.insertAdjacentHTML('beforeend', `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`);
-    const sec = document.createElement('section'); sec.className = 'ss' + (d.id === data.docId ? ' on' : ''); sec.dataset.id = d.id;
-    sec.innerHTML = `<div class="ss-head"><span class="ss-no">${i + 1}</span><input class="ss-title" maxlength="200" placeholder="장면 제목"><small class="ss-when"></small></div>`;
-    sec.querySelector('.ss-title').value = d.title || ''; sec.querySelector('.ss-when').textContent = whenOf(d) || '';
-    const ed = mkEd('ss-ed'); ed.style.setProperty('--ph', JSON.stringify('이 장면을 쓰세요'));
-    ed.addEventListener('changed', () => {
-      d.body = edText(ed); d.updated = Date.now(); save(); markWrote(d); splitSync(d); renderCount();
-      clearTimeout(rowTimer); rowTimer = setTimeout(() => { renderTree(); $('spTotal') && ($('spTotal').textContent = `장면 ${w.docs.length}개 · ${fmt(w.docs.reduce((n, x) => n + cntWith(plainOf(x.body)), 0))}자`); }, 500);
-    });
-    sec.appendChild(ed); P.appendChild(sec); edSet(ed, d.body); storyEds.set(d.id, ed);
-  });
-  P.insertAdjacentHTML('beforeend', `<button class="ss-add" id="ssAdd">+ 새 장면</button>`);
+  storySig = sig;
+  S.innerHTML = `${kbarHtml('story')}<div class="spage one ${data.pnum ? 'pnum' : ''}"><div class="sp-head"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
+    <span class="sp-meta"><span id="spTotal"></span><button class="sp-pn ${data.pnum ? 'on' : ''}" id="pnBtn" title="문단마다 옆에 번호 붙이기 (번호 = 플롯의 장면 번호)">¶ 단락 번호</button></span></div></div>`;
+  const ed = mkEd('ss-ed one'); ed.style.setProperty('--ph', JSON.stringify('줄거리를 쓰세요. 한 문단이 플롯의 장면 하나가 돼요'));
+  ed.addEventListener('changed', storyReconcile);
+  S.firstElementChild.nextElementSibling.appendChild(ed); storyEd = ed;
+  [sLines, sOwn] = storyModel(w);
+  edSet(ed, sLines.join('\n')); storyTotal();
 }
-function syncStory() {                                  // 바깥(폰·Claude)에서 고친 장면만 다시 (지금 쓰는 칸은 건드리지 않기)
-  const w = work(); if (!w) return;
-  for (const d of w.docs) {
-    const ed = storyEds.get(d.id); if (!ed) continue;
-    if (document.activeElement !== ed && edText(ed) !== d.body) edSet(ed, d.body);
-    const sec = ed.parentNode, t = sec.querySelector('.ss-title');
-    if (document.activeElement !== t && t.value !== (d.title || '')) t.value = d.title || '';
-    sec.querySelector('.ss-when').textContent = whenOf(d) || '';
-    sec.classList.toggle('on', d.id === data.docId);
+function storyReconcile() {                                // 고친 줄을 장면 파일에 나눠 담기: 새 문단 → 새 장면, 지운 문단 → 그 장면은 휴지통
+  const w = work(), ed = storyEd; if (!w || !ed || !ed.isConnected) return;
+  const N = edText(ed).split('\n'), L = sLines, O = sOwn, mn = Math.min(L.length, N.length);
+  let p = 0; while (p < mn && L[p] === N[p]) p++;
+  let s = 0; while (s < mn - p && L[L.length - 1 - s] === N[N.length - 1 - s]) s++;
+  const oldMid = O.slice(p, L.length - s), NO = O.slice(0, p), touched = new Set(oldMid.filter(Boolean));
+  for (let j = 0; j < N.length - s - p; j++) {
+    let own = j < oldMid.length ? oldMid[j] : null;
+    if (!own && N[p + j].trim()) own = 'new';
+    NO.push(own); if (own) touched.add(own);
   }
+  NO.push(...O.slice(L.length - s));
+  const byId = new Map(w.docs.map(d => [d.id, d])), made = [];
+  NO.forEach((id, i) => { if (id === 'new') { const d = mkDoc(autoTitle(N[i]) || '장면'); d._auto = true; byId.set(d.id, d); NO[i] = d.id; made.push(d); touched.add(d.id); } });
+  const order = [...new Set(NO.filter(Boolean))];
+  const structural = made.length || order.length !== w.docs.length || order.some((id, i) => w.docs[i]?.id !== id);
+  if (structural) freezeStages(w);
+  const lines = new Map(order.map(id => [id, []]));
+  NO.forEach((id, i) => { if (id) lines.get(id).push(N[i]); });
+  for (const id of touched) {
+    const d = byId.get(id), ls = lines.get(id); if (!d || !ls) continue;
+    const b = ls.join('\n');
+    if (d.body !== b) {
+      d.body = b; d.updated = Date.now(); markWrote(d); splitSync(d);
+      if (d._auto) { const t = autoTitle(ls.find(l => l.trim()) || ''); if (t && t !== d.title) { d.title = t; d._rename = true; } }
+    }
+  }
+  if (structural) {
+    const gone = w.docs.filter(d => !lines.has(d.id));
+    w.docs = order.map(id => byId.get(id));
+    for (const d of made) { const i = w.docs.indexOf(d); d.stage = (i > 0 && w.docs[i - 1].stage) || '발단'; }
+    gone.forEach(d => unlink(w, DOCS, d));
+    if (gone.some(d => d.body.trim())) toast(gone.length === 1 ? `문단을 지워서 장면 '${gone[0].title || '제목 없음'}'을 휴지통으로 옮겼어요` : `문단을 지워서 장면 ${gone.length}개를 휴지통으로 옮겼어요`);
+    storySig = w.id + '|' + w.docs.map(d => d.id).join(',');
+    if (!listOf(w, data.docId)) data.docId = w.docs[0]?.id || null;
+  }
+  sLines = N; sOwn = NO;
+  save(); renderCount();
+  clearTimeout(rowTimer); rowTimer = setTimeout(() => { renderTree(); storyTotal(); if (structural) renderPlot(); }, 500);
+}
+function syncStory() {                                     // 바깥(폰·Claude·오른쪽 창)에서 고친 장면 반영 (지금 쓰는 중이면 건드리지 않기)
+  const w = work(); if (!w || !storyEd) return;
+  const [L, O] = storyModel(w);
+  storyTotal();
+  if (document.activeElement === storyEd) return;
+  if (L.join('\n') === sLines.join('\n') && O.join() === sOwn.join()) return;
+  sLines = L; sOwn = O;
+  if (edText(storyEd) !== L.join('\n')) edSet(storyEd, L.join('\n'), true);
 }
 function openStory(id, how) {
   const w = work(); if (!w) return;
-  if (data.docId !== id) openDoc(w.id, id);
+  if (id && data.docId !== id) openDoc(w.id, id);
   if (data.view !== 'story') setView('story'); else { renderStory(); setCrumb(); }
-  const sec = $('story').querySelector(`.ss[data-id="${id}"]`); if (!sec) return;
-  sec.scrollIntoView({ block: 'start' }); $('story').scrollTop -= 12;
-  if (how === 'title') sec.querySelector('.ss-title').focus();
-  else if (how === 'focus') { const ed = storyEds.get(id); ed.focus(); caretSet(ed, { line: 0, col: 0 }); }
+  const i = sOwn.indexOf(id), el = i >= 0 && storyEd?.children[i]; if (!el) return;
+  el.scrollIntoView({ block: 'center' });
+  if (how === 'title' || how === 'focus') { storyEd.focus(); caretSet(storyEd, { line: i, col: 0 }); }
+  flashEl(el);
 }
-$('story').addEventListener('focusin', e => {
-  const sec = e.target.closest('.ss'); if (!sec || sec.dataset.id === data.docId) return;
-  openDoc(data.workId, sec.dataset.id);                 // 지금 쓰는 장면 = 이 장면 (글자 수·경로·목록 표시)
-  $('story').querySelectorAll('.ss.on').forEach(x => x.classList.remove('on')); sec.classList.add('on');
-});
-$('story').addEventListener('input', e => {
-  if (!e.target.classList.contains('ss-title')) return;
-  const d = work()?.docs.find(x => x.id === e.target.closest('.ss').dataset.id); if (!d) return;
-  d.title = e.target.value; d._rename = true; save(); clearTimeout(rowTimer); rowTimer = setTimeout(renderTree, 400); setCrumb();
-});
-$('story').addEventListener('keydown', e => {
-  if (e.target.classList.contains('ss-title') && e.key === 'Enter') { e.preventDefault(); const ed = storyEds.get(e.target.closest('.ss').dataset.id); ed.focus(); caretSet(ed, { line: 0, col: 0 }); }
-});
+const storyHere = () => {                                  // 커서가 있는 문단의 장면 = 지금 장면 (경로·글자 수·참고 창)
+  if (!storyEd || document.activeElement !== storyEd) return;
+  const c = caretGet(storyEd), id = c && sOwn[c.line];
+  if (id && id !== data.docId) { openDoc(data.workId, id); setCrumb(); }
+};
+['keyup', 'mouseup', 'focusin'].forEach(ev => $('story').addEventListener(ev, () => setTimeout(storyHere, 0)));
 $('story').addEventListener('click', e => {
   if (e.target.closest('#pnBtn')) { data.pnum = !data.pnum; save(); $('story').querySelector('.spage').classList.toggle('pnum', data.pnum); $('pnBtn').classList.toggle('on', data.pnum); return; }
-  if (e.target.closest('#ssAdd')) {
-    const w = work(); freezeStages(w); const d = mkDoc(''); d.stage = stagesOf(w).at(-1) || '발단'; w.docs.push(d); save(); renderTree(); renderStory(true); openStory(d.id, 'title');
-  }
 });
 
 // ───────── 화면 분할: 오른쪽에 다른 글(대본·장면·인물·메모)을 띄워 같이 쓰기 ─────────
@@ -3760,7 +3976,7 @@ function splitSync(x) {                                   // 한쪽에서 고친
   }
 }
 function otherSync(x) {                                   // 오른쪽 창에서 고친 글이 왼쪽에도 떠 있으면 같이 바꾸기
-  const se = storyEds.get(x.id); if (se && document.activeElement !== se && edText(se) !== x.body) edSet(se, x.body, true);
+  if (storyEd && work()?.docs.includes(x)) syncStory();
   if (cur() === x && edText($('body')) !== x.body) { edSet($('body'), x.body, true); grow(); }
   if (!$('notes').hidden && curNote() === x && edText($('noteBody')) !== x.body) { edSet($('noteBody'), x.body, true); growNote(); }
 }
@@ -4639,7 +4855,7 @@ function linkPop(btn) {
 }
 // 찾기: 보이는 글에서 찾아 차례로 골라 주기 (숨긴 기호·꼬리표는 건너뛰어요)
 let findHits = [], findAt = -1;
-function findEd() { return data.view === 'write' ? $('body') : data.view === 'story' ? (storyEds.get(data.docId) || $('body')) : $('noteBody'); }
+function findEd() { return data.view === 'write' ? $('body') : data.view === 'story' ? (storyEd || $('body')) : $('noteBody'); }
 function findRun(q) {
   const ed = findEd(); findHits = [];
   if (!q) return;
@@ -4900,6 +5116,7 @@ async function init() {
   try { await lock(scanFolder); }
   catch (e) { console.error(e); document.body.innerHTML = '<p style="padding:40px">작품 폴더를 읽지 못했어요. 글방 아이콘을 다시 눌러 주세요.</p>'; return; }
   if (!data.works.length) data.works.push(mkWork('내 글'));
+  if (Array.isArray(p.openW)) data.works.forEach(w => w.open = p.openW.includes(w._name));   // 접어 둔 폴더는 접힌 채로
   const w = data.works.find(x => x._name === p.workDir) || data.works[0];
   data.workId = w.id; data.docId = (p.docKind === 'script' ? w.scripts : w.docs).find(d => d._file === p.docFile)?.id;
   renderWhere();
