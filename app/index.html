@@ -4126,7 +4126,7 @@ function renderStory(force) {
     <span class="sp-meta"><span id="spTotal"></span><button class="sp-pn ${data.pnum ? 'on' : ''}" id="pnBtn" title="문단마다 옆에 번호 붙이기 (번호 = 플롯의 장면 번호)">¶ 단락 번호</button></span></div></div>`;
   const ed = mkEd('ss-ed one'); ed.style.setProperty('--ph', JSON.stringify('줄거리를 쓰세요. 한 문단이 플롯의 장면 하나가 돼요'));
   ed.addEventListener('changed', storyReconcile);
-  S.firstElementChild.nextElementSibling.appendChild(ed); storyEd = ed;
+  S.querySelector('.spage').appendChild(ed); storyEd = ed;
   [sLines, sOwn] = storyModel(w);
   edSet(ed, sLines.join('\n')); storyTotal();
 }
