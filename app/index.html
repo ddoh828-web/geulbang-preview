@@ -1084,6 +1084,60 @@
     .cal-d.today .cal-n { margin: -2px auto 2px; }
     .cal-day { border-radius: 8px; }
   }
+  /* ── 플롯 안의 보는 방법 탭 · 표 · 카드 ── */
+  .ptabs { display: flex; gap: 2px; flex-wrap: wrap; margin: 0 0 18px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--sans); }
+  .ptabs button { padding: 5px 10px; border-radius: 6px; font: 500 14px var(--sans); color: var(--muted); }
+  .ptabs button:hover { background: var(--hov, rgba(0,0,0,.05)); color: var(--ink); }
+  .ptabs button.on { background: var(--sel, rgba(0,0,0,.08)); color: var(--ink); }
+  .line .ptabs { max-width: none; }
+  .ptabs + .jm-head { border-top: 0; padding-top: 4px; }
+  .pt-wrap { font-family: var(--sans); }
+  .pv-h { margin: 6px 0 18px; font: 700 26px var(--sans); color: var(--ink); }
+  .pv-h small { margin-left: 10px; font: 400 13px var(--sans); color: var(--muted); }
+  .ptable { width: 100%; border-collapse: collapse; font: 13.5px/1.5 var(--sans); }
+  .ptable th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); padding: 7px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ptable td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ptable th + th, .ptable td + td { border-left: 1px solid var(--line); }
+  .ptable tbody tr { cursor: pointer; }
+  .ptable tbody tr:hover { background: rgba(55,53,47,.03); }
+  .ptable tr.on .pt-t b { color: var(--accent); }
+  .pt-no, .pt-n { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pt-n { text-align: right; }
+  .pt-t { position: relative; min-width: 130px; padding-right: 30px !important; }
+  .pt-t b { font-weight: 600; }
+  .pt-key { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #37352f; color: #fff; }
+  .pt-ed { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 4px; color: var(--muted); visibility: hidden; }
+  tr:hover .pt-ed, .pc:hover .pt-ed { visibility: visible; }
+  .pt-ed:hover { background: rgba(55,53,47,.08); color: var(--ink); }
+  .pt-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font: 500 12.5px var(--sans); white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--c) 18%, #fff); }
+  .pt-who { display: inline-block; margin: 0 4px 3px 0; padding: 0 6px; border-radius: 4px; font-size: 12px; background: rgba(55,53,47,.07); white-space: nowrap; }
+  .pt-m, .pt-m i, td > i { color: var(--muted); font-style: normal; white-space: nowrap; }
+  .pt-sum { min-width: 220px; color: #4b4a46; }
+  .pc-st { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
+  .pc-st small { color: var(--muted); font-size: 12.5px; }
+  .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .pc { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 150px; padding: 12px 14px; border-radius: 8px; background: #fff; cursor: pointer; text-align: left;
+        box-shadow: 0 0 0 1px rgba(15,15,15,.1), 0 2px 4px rgba(15,15,15,.08); border-top: 3px solid var(--c); }
+  .pc:hover { background: #fbfbfa; box-shadow: 0 0 0 1px rgba(15,15,15,.1), 0 4px 12px rgba(15,15,15,.12); }
+  .pc.on { box-shadow: 0 0 0 2px var(--accent); }
+  .pc.empty { background: none; box-shadow: none; border: 1px dashed rgba(55,53,47,.3); border-top: 3px solid var(--c); }
+  .pc.key { background: #37352f; color: #fff; }
+  .pc.key p, .pc.key .pc-top, .pc.key .pc-foot { color: #d3d3d0; }
+  .pc-top { display: flex; gap: 8px; font-size: 11.5px; color: var(--muted); padding-right: 22px; }
+  .pc-top .pt-ed { top: 8px; }
+  .pc b { font: 600 15px/1.4 var(--sans); }
+  .pc p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.6; color: #55534e; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .pc-add { align-items: center; justify-content: center; min-height: 150px; box-shadow: none; border: 1px dashed rgba(55,53,47,.25); color: var(--muted); font-size: 13px; }
+  .pc-add:hover { background: rgba(55,53,47,.04); color: var(--ink); box-shadow: none; }
+  @media (max-width: 760px) {
+    .ptabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .ptabs button { flex: none; }
+    .pt-wrap:has(.ptable) { overflow-x: auto; }
+    .ptable { min-width: 760px; }
+    .pc-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pc { min-height: 120px; padding: 10px; }
+  }
 </style>
 
 <aside class="side" id="side">
@@ -1124,7 +1178,6 @@
     <div class="views" id="views">
       <button data-v="full">전체</button>
       <button data-v="board">플롯</button>
-      <button data-v="line">타임라인</button>
       <button data-v="cast">등장인물</button>
       <button data-v="cal">달력</button>
     </div>
@@ -1661,7 +1714,7 @@ function uniq(base, taken, ext = '') {        // 이름이 겹치면 '이름 (2)
   while (taken.has(n.toLowerCase())) n = `${base} (${i++})${ext}`;
   return n;
 }
-const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, fullKind: data.fullKind, opt: data.opt, range: data.range });
+const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, fullKind: data.fullKind, opt: data.opt, range: data.range });
 
 // 메모리의 글 → 폴더 (바뀐 것만 씀)
 async function writeFolder() {
@@ -1859,9 +1912,9 @@ function treeSec(w, k) {
   if (k === 'docs' || k === 'scripts') return head(w[k].length) + (shut ? '' : `${rows(w, w[k])}<button class="add-doc" data-add="${w.id}"${k === 'scripts' ? ' data-kind="script"' : ''}>${k === 'docs' ? '+ 새 글' : '+ 새 대본'}</button>`);
   if (k === 'board') {
     const st = stagesOf(w);
-    return head(w.docs.length + '장면') + (shut ? '' : STAGES.map(s => nav('board', s, st.filter(x => x === s).length + '장면', ` data-stage="${s}"`, false, `<i class="sdotm" style="background:${STAGE_C[s]}"></i>`)).join(''));
+    return head(w.docs.length + '장면') + (shut ? '' : PLOTV.map(([k, l]) => nav(k, l, '', '', here && data.view === k)).join(''));
   }
-  if (k === 'line') return head(w.docs.length + '장면') + (shut ? '' : nav('line', '장면 순서', w.docs.length + '장면', '', here && data.view === 'line') + nav('line', '인물 동선', castOf(w).length + '명', ' data-jm="1"'));
+  if (k === 'line') return '';                          // 타임라인은 플롯 묶음 안으로 옮겼어요
   return head(w.cast.length) + (shut ? '' : w.cast.map(c => nav('cast', c.title ? esc(c.title) : '이름 없음', '', ` data-note="${c.id}"`, here && data.view === 'cast' && curNote()?.id === c.id, '', '<span class="mv"><button data-mv="-1" title="위로">▲</button><button data-mv="1" title="아래로">▼</button></span>')).join('')
     + `<button class="add-doc" data-addcast="${w.id}">+ 새 인물</button>`);
 }
@@ -1899,7 +1952,7 @@ function sortMenu(btn) {
 }
 document.addEventListener('click', e => { if (!$('treePop').hidden && !e.target.closest('#treePop,[data-sort]')) $('treePop').hidden = true; });
 function refreshViews() {                                // 순서가 바뀌면 보고 있는 화면도 다시
-  if (data.view === 'board' || data.view === 'line' || data.view === 'full') setView(data.view);
+  if (isPlot(data.view) || data.view === 'full') setView(data.view);
   else if (data.view === 'cast') renderNotes();
   renderPlot?.();
 }
@@ -1996,9 +2049,9 @@ function renderThumbs() {
   const head = (k, label, small, extra = '') => `<div class="grp tg ${isShut(k) ? 'shut' : ''}" data-shut="${k}"${extra}>${label}${small ? `<small>${small}</small>` : ''}</div>`;
   let h = '';
   if (!w) h = '<p class="hint" style="padding:0 18px">폴더를 골라 주세요.</p>';
-  else if (v === 'board' || v === 'line') {
-    const st = stagesOf(w), line = v === 'line';
-    h = `<div class="th-head">${esc(w.title || '이름 없는 폴더')}<small>${line ? '타임라인' : '플롯'} 지도</small></div>`;
+  else if (isPlot(v)) {
+    const st = stagesOf(w), line = v === 'line' || v === 'jm';
+    h = `<div class="th-head">${esc(w.title || '이름 없는 폴더')}<small>플롯 지도</small></div>`;
     for (const s of STAGES) {
       const ds = w.docs.map((d, i) => [d, i]).filter(([, i]) => st[i] === s), k = `m:${v}:${s}`;
       h += `<div class="${line ? 'mline' : ''}" style="--c:${STAGE_C[s]}"><div class="mst tg ${isShut(k) ? 'shut' : ''}" data-shut="${k}">${s}<small>${ds.length}장면</small></div>`
@@ -2048,9 +2101,9 @@ $('tzoom').onclick = e => {
     data.works.flatMap(x => secOrder().map(k => `t:${x._name || x.id}:${k}`)).forEach(k => shut ? s.add(k) : s.delete(k));
     data.shut = [...s]; save(); renderTree(); return;
   }
-  const keys = !w ? [] : v === 'board' || v === 'line' ? [...STAGES.map(x => `m:${v}:${x}`), 'm:line:cast']
+  const keys = !w ? [] : isPlot(v) ? [...STAGES.map(x => `m:${v}:${x}`), 'm:line:cast']
     : [...w.docs, ...w.scripts, ...w.notes, ...(w.cast || [])].map(d => 'd:' + d.id);
-  if (!(v === 'board' || v === 'line')) keys.push('g:docs', 'g:scripts', 'g:notes', 'g:cast');   // 줄거리·대본·메모 묶음도 함께 접고 펴기
+  if (!isPlot(v)) keys.push('g:docs', 'g:scripts', 'g:notes', 'g:cast');   // 줄거리·대본·메모 묶음도 함께 접고 펴기
   keys.forEach(k => shut ? s.add(k) : s.delete(k));
   data.shut = [...s]; save(); renderThumbs();
 };
@@ -2084,6 +2137,7 @@ $('thumbs').onclick = e => {
   const id = t.dataset.id, w = work();
   if (t.dataset.act === 'doc') { pickDoc(w.id, id); thumbP = +t.dataset.p || 0; markThumbPage(); scrollToPage(thumbP); if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0); }
   else if (t.dataset.act === 'note') { data[data.view === 'cast' ? 'sel_cast' : 'sel_notes'] = id; renderNotes(); save(); renderThumbs(); if (PHONE.matches) $('side').hidden = true; }
+  else if ((t.dataset.act === 'card' || t.dataset.act === 'stop') && !['board', 'line'].includes(data.view)) flashEl(document.querySelector(`#board [data-open="${id}"], #line [data-open="${id}"]`));
   else if (t.dataset.act === 'card') flashEl($('board').querySelector(`.card[data-d="${id}"] .fbox`));
   else if (t.dataset.act === 'stop') flashEl($('line').querySelector(`.stop[data-open="${id}"] .sdot`));
   else if (t.dataset.act === 'cast') flashEl($('line').querySelectorAll('.jm')[0]?.querySelectorAll('.jm-p')[+id]);
@@ -2161,6 +2215,8 @@ function setCrumb() {                                  // 위쪽에 지금 어�
   if (w && v === 'write' && d) {
     const sc = listOf(w, d.id) === w.scripts, list = sc ? w.scripts : w.docs, i = list.indexOf(d);
     parts.push(sc ? '대본' : '줄거리 · ' + (stagesOf(w)[i] || ''), `${i + 1}. ${d.title || '제목 없음'}`);
+  } else if (w && isPlot(v)) {
+    parts.push('플롯', PLOTV.find(p => p[0] === v)[1]);
   } else if (w && VN[v]) {
     const n = (v === 'cast' || v === 'notes') ? curNote() : null;
     parts.push(VN[v]); if (n) parts.push(n.title || '제목 없음');
@@ -2797,8 +2853,10 @@ function renderPlot() {
   if (sc) renderCast();
   if (v === 'full') renderFull();
   if (v === 'board') renderBoard();
+  if (v === 'table') renderPTable();
+  if (v === 'cards') renderPCards();
   if (v === 'write' || v === 'full') fitPaper();          // 참고창을 열고 닫으면 용지 크기도 다시 맞추기
-  if (v === 'line') renderLine();
+  if (v === 'line' || v === 'jm') renderLine();
   if (v === 'cal') renderCal();
 }
 
@@ -3052,15 +3110,21 @@ $('cal').onclick = e => {
   }
 };
 
+// 플롯 안의 보는 방법들 (위쪽 '플롯' 단추 하나 안에서 바꿔 봐요)
+const PLOTV = [['board', '순서도'], ['line', '타임라인'], ['jm', '인물 여정'], ['table', '표'], ['cards', '카드']];
+const isPlot = v => PLOTV.some(p => p[0] === v);
+const plotTabs = () => `<div class="ptabs">${PLOTV.map(([k, l]) => `<button data-pv="${k}" class="${data.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) { setView(b.dataset.pv); (b.dataset.pv === 'line' || b.dataset.pv === 'jm' ? $('line') : $('board')).scrollTop = 0; } });
 function setView(v) {
   const page = x => x === 'notes' || x === 'cast';
   if (!page(v) && v !== data.view) data.lastView = v;
   if (page(v) && !page(data.view)) data.lastView = data.view;
   data.view = v;
+  if (isPlot(v)) data.plotV = v;
   $('wrow').hidden = v !== 'write'; $('bottom').hidden = v !== 'write'; $('full').hidden = v !== 'full';
-  $('board').hidden = v !== 'board'; $('line').hidden = v !== 'line'; $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
+  $('board').hidden = !['board', 'table', 'cards'].includes(v); $('line').hidden = !['line', 'jm'].includes(v); $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
   $('ribbon').hidden = !(v === 'write' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
-  $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'board' ? isPlot(v) : b.dataset.v === v));
   if (v !== 'write' && listening) stopMic();
   if (page(v)) { renderNotes(); $('notes').scrollTop = 0; }
   if (v === 'cal') loadCal().then(renderCal).catch(console.error);   // 폰에서 넣은 일정도 바로 보이게 다시 읽기
@@ -3068,7 +3132,7 @@ function setView(v) {
   fitPaper();
   renderThumbs();                                       // 왼쪽 미리보기도 이 화면에 맞게
 }
-$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v === 'board' ? (isPlot(data.plotV) ? data.plotV : 'board') : b.dataset.v); };
 const goWrite = id => { setView('write'); openDoc(data.workId, id); focusEditor(); };
 const noWork = '<p class="hint">왼쪽에서 폴더를 골라 주세요.</p>';
 
@@ -3077,7 +3141,7 @@ function renderBoard() {
   const st = stagesOf(w), cast = castOf(w), no = new Map(w.docs.map((d, i) => [d.id, i + 1]));
   const total = w.docs.reduce((n, d) => n + cntWith(plainOf(d.body)), 0), two = n => String(n).padStart(2, '0');
   const keys = w.docs.filter(d => d.key).length;
-  $('board').innerHTML = `<div class="fl-top">플롯 흐름</div>
+  $('board').innerHTML = `${plotTabs()}<div class="fl-top">플롯 흐름</div>
     <div class="fl-intro">
       <div><h2>${esc(w.title || '이름 없는 폴더')}</h2><p>장면 ${w.docs.length}개 · ${fmt(total)}자${keys ? ` · 핵심 장면 ${keys}개` : ''}</p></div>
       <div><h2>읽는 법</h2><p>단계는 왼쪽에서 오른쪽으로 이어지고, 단계마다 장면이 아래로 갈라져 나와요. 상자를 누르면 그 장면을 열고, 끌어서 옮기면 단계·순서가 바뀌어요.</p></div>
@@ -3111,8 +3175,46 @@ $('board').onclick = e => {
     const d = mkDoc(''); d.stage = s; w.docs.splice(at, 0, d);
     goWrite(d.id); $('title').focus(); return;
   }
-  const c = e.target.closest('.card'); if (c) goWrite(c.dataset.d);
+  const c = e.target.closest('.card'); if (c) { goWrite(c.dataset.d); return; }
+  const o = e.target.closest('[data-open]'); if (o && !getSelection().toString()) goWrite(o.dataset.open);
 };
+// 플롯 › 표: 장면을 한 줄씩 (노션 표처럼)
+function renderPTable() {
+  const w = work(); if (!w) { $('board').innerHTML = noWork; return; }
+  const st = stagesOf(w), cast = castOf(w), two = n => String(n).padStart(2, '0');
+  const rows = w.docs.map((d, i) => {
+    const who = cast.filter(c => mentions(d, c) > 0).map(c => `<span class="pt-who">${esc(c.name)}</span>`).join(''), sc = scriptOfDoc(w, d);
+    return `<tr data-open="${d.id}" class="${d.id === data.docId ? 'on' : ''}">
+      <td class="pt-no">${two(i + 1)}</td>
+      <td class="pt-t"><b>${d.title ? esc(d.title) : '제목 없음'}</b>${d.key ? '<span class="pt-key">핵심</span>' : ''}<button class="pt-ed" data-edit="${d.id}" title="단계·요약·때 고치기">✎</button></td>
+      <td><span class="pt-tag" style="--c:${STAGE_C[st[i]]}">${st[i]}</span></td>
+      <td class="pt-m">${esc(whenOf(d)) || '<i>·</i>'}</td>
+      <td>${who || '<i class="pt-m">·</i>'}</td>
+      <td class="pt-sum">${esc(summaryOf(d)) || '<i class="pt-m">(비어 있어요)</i>'}</td>
+      <td class="pt-m">${sc ? esc(sc.title || '제목 없음') : '·'}</td>
+      <td class="pt-n">${fmt(cntWith(plainOf(d.body)))}</td></tr>`;
+  }).join('');
+  $('board').innerHTML = `${plotTabs()}<div class="pt-wrap"><h2 class="pv-h">${esc(w.title || '이름 없는 폴더')}<small>장면 ${w.docs.length}개</small></h2>
+    ${w.docs.length ? `<table class="ptable"><thead><tr><th>#</th><th>장면</th><th>단계</th><th>때</th><th>인물</th><th>요약</th><th>대본</th><th>글자</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="hint">글을 쓰면 여기에 장면이 차례로 놓여요.</p>'}</div>`;
+}
+// 플롯 › 카드: 단계별로 장면 카드를 늘어놓기 (노션 갤러리처럼)
+function renderPCards() {
+  const w = work(); if (!w) { $('board').innerHTML = noWork; return; }
+  const st = stagesOf(w), cast = castOf(w), two = n => String(n).padStart(2, '0');
+  let html = `${plotTabs()}<div class="pt-wrap"><h2 class="pv-h">${esc(w.title || '이름 없는 폴더')}<small>장면 ${w.docs.length}개</small></h2>`;
+  for (const s of STAGES) {
+    const ds = w.docs.map((d, i) => [d, i]).filter(([, i]) => st[i] === s);
+    html += `<div class="pc-st" style="--c:${STAGE_C[s]}"><span class="pt-tag">${s}</span><small>${STAGE_DESC[s]} · ${ds.length}장면</small></div><div class="pc-grid">`;
+    html += ds.map(([d, i]) => {
+      const who = cast.filter(c => mentions(d, c) > 0).map(c => esc(c.name)).join(' · ');
+      return `<div class="pc ${d.key ? 'key' : ''} ${d.body.trim() ? '' : 'empty'} ${d.id === data.docId ? 'on' : ''}" data-open="${d.id}" style="--c:${STAGE_C[s]}">
+        <div class="pc-top"><span>${two(i + 1)}</span>${whenOf(d) ? `<span>${esc(whenOf(d))}</span>` : ''}<button class="pt-ed" data-edit="${d.id}" title="단계·요약·때 고치기">✎</button></div>
+        <b>${d.title ? esc(d.title) : '제목 없음'}</b><p>${esc(summaryOf(d)) || '(비어 있어요)'}</p>
+        <div class="pc-foot">${who ? `<span>${who}</span>` : '<span></span>'}<span>${fmt(cntWith(plainOf(d.body)))}자</span></div></div>`;
+    }).join('') + `<button class="pc pc-add" data-adds="${s}">+ 새 장면</button></div>`;
+  }
+  $('board').innerHTML = html + '</div>';
+}
 // 카드 끌어서 단계·순서 바꾸기
 let cardDrag = null;
 $('board').ondragstart = e => { cardDrag = e.target.closest('.card')?.dataset.d || null; };
@@ -3163,7 +3265,8 @@ function editCard(id) {
 
 function renderLine() {
   const w = work(); if (!w) { $('line').innerHTML = noWork; return; }
-  if (!w.docs.length) { $('line').innerHTML = '<p class="hint">글을 쓰면 여기에 장면이 차례로 놓여요.</p>'; return; }
+  if (!w.docs.length) { $('line').innerHTML = plotTabs() + '<p class="hint">글을 쓰면 여기에 장면이 차례로 놓여요.</p>'; return; }
+  const jmOnly = data.view === 'jm';
   const st = stagesOf(w), two = n => String(n).padStart(2, '0'), ttl = d => d.title ? esc(d.title) : '제목 없음';
   const L = $('line'), cs = getComputedStyle(L), narrow = PHONE.matches;
   const avail = L.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
@@ -3203,9 +3306,9 @@ function renderLine() {
     </table>`;
   }).join('');
 
-  L.innerHTML = `<div class="tl-head"><h2>타임라인</h2><p>장면 ${w.docs.length}개${STAGES.map(s => `<span class="lg" style="--c:${STAGE_C[s]}"><i></i>${s}</span>`).join('')}</p></div>
-    <div class="snake">${snake}</div>
-    <div class="jm-head"><h3>인물 여정<small>Character Journey</small></h3>
+  if (!jmOnly) { L.innerHTML = `${plotTabs()}<div class="tl-head"><h2>타임라인</h2><p>장면 ${w.docs.length}개${STAGES.map(s => `<span class="lg" style="--c:${STAGE_C[s]}"><i></i>${s}</span>`).join('')}</p></div>
+    <div class="snake">${snake}</div>`; return; }
+  L.innerHTML = `${plotTabs()}<div class="jm-head"><h3>인물 여정<small>Character Journey</small></h3>
       <p>인물마다 어느 장면에 나오는지 보여 줘요. 칸에 마우스를 올리면 그 장면 세로줄이 밝아져요.</p></div>
     ${cast.length ? tables + `<div class="jm-key">
       <span><span class="pp"></span>그 장면에 나옴</span>
