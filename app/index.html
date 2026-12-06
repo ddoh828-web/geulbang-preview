@@ -74,6 +74,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('geulbang.theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* 색·글꼴: 회색 책상 위 흰 종이, 검은 글자와 가는 줄, 강조는 보라 · 살구 (책·목차·달력 시안) */
@@ -1184,11 +1185,167 @@
     .note.cast .title { font-size: 26px; }
     .cp-k { width: 76px; padding-left: 0; }
   }
+  /* ── 사이드바 메뉴 (작가 요청 2026-12-06: 위쪽 단추를 모두 사이드바로, 접으면 아이콘만) ── */
+  @media (min-width: 901px) { .side { position: relative; transition: width .2s; } }
+  .side-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px 12px 16px; }
+  .side-head .logo { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #2b2b2b; color: #fff; display: flex; align-items: center; justify-content: center; font: 700 16px var(--sans); }
+  .side-head b { font: 700 16px var(--sans); white-space: nowrap; }
+  .side-col { position: absolute; right: -14px; top: 18px; z-index: 5; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgba(15,15,15,.1);
+              display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .side-col:hover { color: var(--ink); }
+  .side-col svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  body.slim .side-col svg { transform: rotate(180deg); }
+  .side-main { overflow: visible; }
+  .vnav { padding: 4px 8px 6px; gap: 2px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+  .vnav > button { padding: 8px 10px; border-radius: 8px; font: 500 14.5px var(--sans); color: var(--muted); }
+  .vnav > button.on { background: var(--sel); color: var(--ink); font-weight: 600; }
+  .vnav > button.on svg { color: var(--ink); }
+  .vchev { flex: none; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: var(--faint); }
+  .vchev:hover { background: var(--hov); color: var(--ink); }
+  .vchev svg { width: 16px !important; height: 16px !important; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); transition: transform .15s; }
+  .vchev.shut svg { transform: none; }
+  .vsub { position: relative; margin: 0 0 4px 21px; padding-left: 12px; display: flex; flex-direction: column; gap: 1px; }
+  .vsub::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 8px; border-left: 1px solid var(--line); }
+  .vsub button { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 8px; font: 500 13.5px var(--sans); color: var(--muted); text-align: left; }
+  .vsub button::before { content: ''; position: absolute; left: -12px; top: 50%; width: 8px; border-top: 1px solid var(--line); }
+  .vsub button:hover { background: var(--hov); color: var(--ink); }
+  .vsub button.on { background: var(--sel); color: var(--ink); font-weight: 600; }
+  .vsub button.on::after { content: '›'; font-size: 16px; line-height: 1; }
+  .vbadge { flex: none; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font: 700 12.5px var(--sans); }
+  .vbadge.mint { background: #c8f0e0; color: #1f6b50; }
+  .vbadge.peach { background: #fbd3b6; color: #8a4518; }
+  .side-foot { flex-wrap: wrap; gap: 2px; }
+  .side-foot button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; padding: 7px 8px; font-size: 13px; }
+  .side-foot svg { flex: none; width: 17px; height: 17px; color: var(--faint); }
+  #themeBtn { flex-basis: 100%; }
+  #themeBtn .sun, [data-theme=dark] #themeBtn .moon { display: none; }
+  [data-theme=dark] #themeBtn .sun { display: block; }
+  /* 위쪽 막대: 단추를 뺐으니 경로만 */
+  .top .crumb { flex: 0 1 auto; }
+  @media (min-width: 761px) {
+    body.slim .side { width: 72px; }
+    body.slim .side-head { justify-content: center; padding: 16px 0 12px; }
+    body.slim .side-head b, body.slim .snav button > span, body.slim .snav kbd, body.slim .vchev, body.slim .vsub, body.slim .label, body.slim .tzoom,
+    body.slim .tree, body.slim .thumbs, body.slim .where, body.slim .shead, body.slim .side-foot span, body.slim .snav:not(.vnav):not(.tools) { display: none !important; }
+    body.slim .snav { padding-left: 10px; padding-right: 10px; }
+    body.slim .snav button { justify-content: center; padding: 10px 0; position: relative; }
+    body.slim .vbadge { position: absolute; right: 2px; top: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; border-radius: 5px; }
+    body.slim .tools { flex: 1; display: flex !important; flex-direction: column; margin-top: 6px; }
+    body.slim .tools.shut button { display: flex; }
+    body.slim .side-foot { flex-direction: column; }
+    body.slim .side-foot button { padding: 9px 0; }
+  }
+  @media (max-width: 760px) {
+    .side-col { display: none; }
+    .side-main { overflow-y: auto !important; } .side .tree, .side .thumbs { flex: none; overflow: visible; }   /* 폰: 사이드바 전체를 한꺼번에 굴려요 */
+    .top { flex-wrap: nowrap; }
+    .top .crumb { display: block !important; order: 0; flex: 1 1 auto; font-size: 13px; padding: 0; }
+    .vnav > button { padding: 11px 10px; }
+    .vsub button { padding: 9px 10px; }
+  }
+
+  /* ══ 다크 모드 (사이드바 맨 아래 단추, 이 기기에 기억) ══ */
+  [data-theme=dark] {
+    color-scheme: dark;
+    --desk: #191919; --paper: #191919; --side: #202020; --card: #252525; --soft: rgba(255,255,255,.055);
+    --ink: rgba(255,255,255,.86); --muted: #9b9b9b; --faint: #7f7f7f; --line: #2f2f2f; --rule: rgba(255,255,255,.08);
+    --accent: #529cca; --peach: rgba(82,156,202,.35);
+    --hov: rgba(255,255,255,.055); --sel: rgba(255,255,255,.09);
+    --pop: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
+  }
+  [data-theme=dark] body, [data-theme=dark] .cal, [data-theme=dark] .board { background: #191919; color: var(--ink); }
+  [data-theme=dark] .side { background: #202020; border-right-color: var(--rule); }
+  [data-theme=dark] .side-head .logo { background: #e6e6e6; color: #191919; }
+  [data-theme=dark] .snav button, [data-theme=dark] .tools button, [data-theme=dark] .doc .t, [data-theme=dark] .tree .doc .t { color: #b3b3b3; }
+  [data-theme=dark] .vnav > button.on, [data-theme=dark] .doc.on .t, [data-theme=dark] .work-row .t { color: var(--ink); }
+  [data-theme=dark] .vbadge.mint { background: #1f4a3b; color: #8fe0c0; }
+  [data-theme=dark] .vbadge.peach { background: #5a3418; color: #f6c39c; }
+  [data-theme=dark] .side-col { background: #2a2a2a; }
+  /* 글 쪽 */
+  [data-theme=dark] .page, [data-theme=dark] .sheet { background: #191919; color: var(--ink); }
+  [data-theme=dark] .page.sheets { background: none; }
+  [data-theme=dark] .page.sheets .sheet { background: #1e1e1e; box-shadow: 0 0 0 1px #2f2f2f; }
+  [data-theme=dark] .sheet .pno, [data-theme=dark] .lines > .q, [data-theme=dark] .lines.script > .dir, [data-theme=dark] .ref-body .tx { color: #a8a8a8; }
+  [data-theme=dark] .lines .mk { color: #6a6a6a; }
+  [data-theme=dark] .lines mark { color: #191919; }
+  [data-theme=dark] .lines code { background: rgba(255,255,255,.08); color: #ff7369; }
+  [data-theme=dark] .title::placeholder, [data-theme=dark] .ed.emp > div:first-child::before { color: rgba(255,255,255,.25); }
+  [data-theme=dark] .count { background: rgba(37,37,37,.95); border-color: #333; }
+  [data-theme=dark] .mic { background: #2a2a2a; color: var(--ink); }
+  [data-theme=dark] .ribbon { background: #191919; }
+  [data-theme=dark] .ribbon button, [data-theme=dark] .rmore button, [data-theme=dark] .rpop button { color: #b3b3b3; }
+  [data-theme=dark] .ribbon select, [data-theme=dark] .rsize input { color: var(--ink); }
+  [data-theme=dark] .ribbon select option { background: #252525; }
+  [data-theme=dark] .rmore, [data-theme=dark] .rpop, [data-theme=dark] .rpal, [data-theme=dark] .tpop, [data-theme=dark] .fontbar, [data-theme=dark] .modal, [data-theme=dark] .cmenu { background: #252525; color: var(--ink); }
+  [data-theme=dark] .rm-row { border-bottom-color: #333; }
+  [data-theme=dark] .modal-bg { background: rgba(0,0,0,.6); }
+  [data-theme=dark] .btn, [data-theme=dark] .tab, [data-theme=dark] .castbar button, [data-theme=dark] .fmt button, [data-theme=dark] .fontbar .step button, [data-theme=dark] .rpal .pal-x { background: #252525; border-color: #373737; color: var(--ink); }
+  [data-theme=dark] .in, [data-theme=dark] .ask-in, [data-theme=dark] .cal-form input, [data-theme=dark] .cal-form textarea, [data-theme=dark] .rpop input, [data-theme=dark] .rmore select, [data-theme=dark] select { background: #2a2a2a; border-color: #3a3a3a; color: var(--ink); }
+  [data-theme=dark] .toast, [data-theme=dark] .heard { background: #e6e6e6; color: #191919; }
+  [data-theme=dark] .ref { background: #191919; }
+  /* 전체 */
+  [data-theme=dark] .fs .tx.none { color: #666; }
+  /* 플롯 */
+  [data-theme=dark] .board { --fk: rgba(255,255,255,.3); --fd: #e6e6e6; color: var(--ink); }
+  [data-theme=dark] .sbox { background: #2a2a2a; }
+  [data-theme=dark] .fbox, [data-theme=dark] .pc, [data-theme=dark] .msc { background: #252525; color: var(--ink); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 2px 4px rgba(0,0,0,.3); }
+  [data-theme=dark] .card:hover .fbox, [data-theme=dark] .pc:hover { background: #2c2c2c; }
+  [data-theme=dark] .card.empty .fbox, [data-theme=dark] .pc.empty, [data-theme=dark] .msc.empty { background: none; box-shadow: none; border-color: rgba(255,255,255,.2); }
+  [data-theme=dark] .card.key .fbox, [data-theme=dark] .pc.key, [data-theme=dark] .msc.key, [data-theme=dark] .pt-key { background: #e6e6e6; color: #191919; }
+  [data-theme=dark] .pc.key p, [data-theme=dark] .pc.key .pc-top, [data-theme=dark] .pc.key .pc-foot { color: #555; }
+  [data-theme=dark] .fl-top, [data-theme=dark] .fl-intro p, [data-theme=dark] .fcap, [data-theme=dark] .fl-key h3, [data-theme=dark] .pc p, [data-theme=dark] .pt-sum { color: #b3b3b3; }
+  [data-theme=dark] .fl-key .k { background: #252525; color: var(--ink); }
+  [data-theme=dark] .fl-key .k.key { background: #e6e6e6; color: #191919; }
+  [data-theme=dark] .fl-key .k.empty { background: none; }
+  [data-theme=dark] .pt-tag { color: var(--ink); background: color-mix(in srgb, var(--c) 35%, #191919); }
+  [data-theme=dark] .pt-who { background: rgba(255,255,255,.08); }
+  [data-theme=dark] .ptable tbody tr:hover { background: rgba(255,255,255,.03); }
+  [data-theme=dark] .sline, [data-theme=dark] .turn { border-color: rgba(255,255,255,.25); }
+  [data-theme=dark] .stop .tick { border-color: #666; }
+  [data-theme=dark] .jm th, [data-theme=dark] .jm td { background: #202020; border-left-color: #191919; }
+  [data-theme=dark] .jm .lab { background: #2a2a2a; border-right-color: #191919; }
+  [data-theme=dark] .jm tr:not(.jm-st) > .hot, [data-theme=dark] .jm-p:hover > td { background: #2a2a2a; }
+  [data-theme=dark] .jm-st th:not(.lab) { background: #252525; }
+  [data-theme=dark] .pp { background: #e6e6e6; box-shadow: 0 0 0 3px #202020; }
+  [data-theme=dark] .jm-when td, [data-theme=dark] .jm-sum td, [data-theme=dark] .jm-head p, [data-theme=dark] .jm-key { color: #a8a8a8; }
+  [data-theme=dark] .th .box { background: #1e1e1e; }
+  /* 달력 */
+  [data-theme=dark] .cal-d { background: #191919; }
+  [data-theme=dark] .cal-d:hover, [data-theme=dark] .cal-d.out { background: #1e1e1e; }
+  [data-theme=dark] .cal-d.sel { background: rgba(82,156,202,.1); }
+  [data-theme=dark] .cal-ev { background: #252525; color: var(--ink); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  [data-theme=dark] .cal-n { color: #b3b3b3; }
+  [data-theme=dark] .cal-wd.sun, [data-theme=dark] .cal-d.sun .cal-n { color: #ff7369; }
+  [data-theme=dark] .cal-wd.sat, [data-theme=dark] .cal-d.sat .cal-n { color: #6aa8e0; }
+  [data-theme=dark] .cal-day { background: #202020; }
+  [data-theme=dark] .cal-rec { background: #2a2a2a; color: #b3b3b3; }
+  [data-theme=dark] .cal-rec.lv2 { background: #1f3a29; color: #9fd3ad; }
+  [data-theme=dark] .cal-rec.lv3 { background: #2a5a3a; color: #cfeed8; }
+  [data-theme=dark] .cal-it p, [data-theme=dark] .cal-big, [data-theme=dark] .cal-doc { color: #b3b3b3; }
+  /* 인물 */
+  [data-theme=dark] .cav { background: #2a2a2a; }
+  [data-theme=dark] .cav-x { background: #2a2a2a; }
+  [data-theme=dark] .note.cast .lines > .tr:not(.cur) .td:nth-child(2) { background: #202020; color: #b3b3b3; }
+  [data-theme=dark] .cp-tag { filter: brightness(.55) saturate(1.2) contrast(1.4); }
+  [data-theme=dark] .cplus-b { background: rgba(255,255,255,.05); }
+  [data-theme=dark] .pc-add { background: none; box-shadow: none; border: 1px dashed rgba(255,255,255,.2); color: var(--muted); font-weight: 400; }
+  [data-theme=dark] .pc.on { box-shadow: 0 0 0 2px var(--accent); }
+  [data-theme=dark] kbd { border-color: #3a3a3a; color: #7f7f7f; background: none; }
+  [data-theme=dark] .cal-add { border-color: rgba(255,255,255,.2); }
+  [data-theme=dark] .cp-tin::placeholder, [data-theme=dark] .cp-desc::placeholder { color: rgba(255,255,255,.3); }
 </style>
 
 <aside class="side" id="side">
   <div class="side-main" id="rail">
-  <div class="side-head">글<span>방</span></div>
+  <div class="side-head"><span class="logo">글</span><b>글방</b></div>
+  <button class="side-col" id="sideCol" title="사이드바 접기·펴기"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="snav vnav" id="views">
+    <button data-v="full" title="전체"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16.5h5"/></svg><span>전체</span></button>
+    <button data-v="board" title="플롯"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4.5a8 8 0 108.9 9h-8.9z"/><path d="M13.5 3.2a7.6 7.6 0 017.3 7.3h-7.3z"/></svg><span>플롯</span><i class="vchev" data-pexp title="펼치기·접기"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
+    <div class="vsub" id="plotSub"><button data-pv="board">순서도</button><button data-pv="line">타임라인</button><button data-pv="jm">인물 여정</button><button data-pv="table">표</button><button data-pv="cards">카드</button></div>
+    <button data-v="cast" title="등장인물"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.4c1.5-1.9 3.3-2.9 5.4-2.9s3.9 1 5.4 2.9"/></svg><span>등장인물</span><b class="vbadge mint" id="castBadge" hidden></b></button>
+    <button data-v="cal" title="달력"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg><span>달력</span><b class="vbadge peach" id="calBadge" hidden title="오늘 일정"></b></button>
+  </div>
   <div class="snav">
     <button data-pane="tree" title="작품 목록"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg><span>목록</span></button>
     <button data-pane="thumbs" title="쪽 모양 미리보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="8.5" r="1.4"/></svg><span>미리보기</span></button>
@@ -1209,8 +1366,9 @@
   </div>
   <div class="where" id="where" title="탐색기에서 글이 저장된 폴더 열기"></div>
   <div class="side-foot">
-    <button id="exportBtn">내보내기</button>
-    <button id="phoneBtn" title="같은 와이파이의 폰에서 글방 열기">폰으로</button>
+    <button id="exportBtn" title="내보내기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"/></svg><span>내보내기</span></button>
+    <button id="phoneBtn" title="같은 와이파이의 폰에서 글방 열기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>폰으로</span></button>
+    <button id="themeBtn" title="다크 모드 · 라이트 모드"><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="themeTx">다크 모드</span></button>
   </div>
   </div>
 </aside>
@@ -1220,13 +1378,6 @@
     <button class="ico" id="sideBtn" title="목록 열고 닫기">☰</button>
     <span class="crumb" id="crumb"></span>
     <select class="stage" id="stageSel" title="이 글이 줄거리의 어느 단계인지"></select>
-    <span class="grow"></span>
-    <div class="views" id="views">
-      <button data-v="full">전체</button>
-      <button data-v="board">플롯</button>
-      <button data-v="cast">등장인물</button>
-      <button data-v="cal">달력</button>
-    </div>
     <span class="grow"></span>
     <button class="refbtn" id="fontBtn" title="글꼴·글자 크기·단락" hidden>가 글자</button>
     <button class="refbtn" id="refBtn" title="오른쪽에 줄거리·인물·메모를 띄워 두고 쓰기">보기</button>
@@ -1768,7 +1919,7 @@ function uniq(base, taken, ext = '') {        // 이름이 겹치면 '이름 (2)
   while (taken.has(n.toLowerCase())) n = `${base} (${i++})${ext}`;
   return n;
 }
-const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, fullKind: data.fullKind, opt: data.opt, range: data.range });
+const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, plotShut: data.plotShut, rail: data.rail, fullKind: data.fullKind, opt: data.opt, range: data.range });
 
 // 메모리의 글 → 폴더 (바뀐 것만 씀)
 async function writeFolder() {
@@ -1973,7 +2124,7 @@ function treeSec(w, k) {
   if (k === 'docs' || k === 'scripts') return head(w[k].length) + (shut ? '' : `${rows(w, w[k])}<button class="add-doc" data-add="${w.id}"${k === 'scripts' ? ' data-kind="script"' : ''}>${k === 'docs' ? '+ 새 글' : '+ 새 대본'}</button>`);
   if (k === 'board') {
     const st = stagesOf(w);
-    return head(w.docs.length + '장면') + (shut ? '' : PLOTV.map(([k, l]) => nav(k, l, '', '', here && data.view === k)).join(''));
+    return '';                                          // 플롯 보는 방법은 사이드바 위 '플롯' 메뉴로 옮겼어요
   }
   if (k === 'line') return '';                          // 타임라인은 플롯 묶음 안으로 옮겼어요
   return head(w.cast.length) + (shut ? '' : w.cast.map(c => nav('cast', c.title ? esc(c.title) : '이름 없음', '', ` data-note="${c.id}"`, here && data.view === 'cast' && curNote()?.id === c.id, '', '<span class="mv"><button data-mv="-1" title="위로">▲</button><button data-mv="1" title="아래로">▼</button></span>')).join('')
@@ -2032,6 +2183,7 @@ function goSec(t) {                                    // 플롯·타임라인·
   if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
 }
 function renderTree() {
+  sideBadges();
   $('toolsNav').classList.toggle('shut', isShut('tools'));
   $('tree').innerHTML = data.works.map(w => `
     <div class="work ${w.open ? 'open' : ''} ${w.id === data.workId ? 'cur' : ''}">
@@ -3141,6 +3293,7 @@ function recordDay() {
 addEventListener('pagehide', () => { if (calTimer) { clearTimeout(calTimer); recordDay(); } });
 
 function renderCal() {
+  sideBadges();
   const now = new Date(), today = ymd(now);
   if (!/^\d{4}-\d{2}$/.test(data.calM || '')) data.calM = today.slice(0, 7);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.calSel || '')) data.calSel = today;
@@ -3243,7 +3396,9 @@ function setView(v) {
   $('wrow').hidden = v !== 'write'; $('bottom').hidden = v !== 'write'; $('full').hidden = v !== 'full';
   $('board').hidden = !['board', 'table', 'cards'].includes(v); $('line').hidden = !['line', 'jm'].includes(v); $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
   $('ribbon').hidden = !(v === 'write' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
-  $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'board' ? isPlot(v) : b.dataset.v === v));
+  $('views').querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'board' ? isPlot(v) : b.dataset.v === v));
+  $('plotSub').querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === v));
+  sideBadges();
   if (v !== 'write' && listening) stopMic();
   if (page(v)) { renderNotes(); $('notes').scrollTop = 0; }
   if (v === 'cal') loadCal().then(renderCal).catch(console.error);   // 폰에서 넣은 일정도 바로 보이게 다시 읽기
@@ -3251,7 +3406,29 @@ function setView(v) {
   fitPaper();
   renderThumbs();                                       // 왼쪽 미리보기도 이 화면에 맞게
 }
-$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v === 'board' ? (isPlot(data.plotV) ? data.plotV : 'board') : b.dataset.v); };
+$('views').onclick = e => {
+  if (e.target.closest('[data-pexp]')) { data.plotShut = !data.plotShut; syncPlotSub(); save(); return; }
+  const b = e.target.closest('[data-v]');
+  if (b) { setView(b.dataset.v === 'board' ? (isPlot(data.plotV) ? data.plotV : 'board') : b.dataset.v); if (b.dataset.v === 'board' && data.plotShut) { data.plotShut = false; syncPlotSub(); } }
+  if ((b || e.target.closest('[data-pv]')) && PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
+};
+const syncPlotSub = () => { $('plotSub').hidden = !!data.plotShut; $('views').querySelector('[data-pexp]').classList.toggle('shut', !!data.plotShut); };
+function sideBadges() {                                  // 등장인물 수 · 오늘 일정 수
+  const w = work(), nc = w?.cast.length || 0, ne = (typeof cal !== 'undefined' ? cal.일정 : []).filter(x => x.날짜 === ymd(new Date())).length;
+  $('castBadge').hidden = !nc; $('castBadge').textContent = nc;
+  $('calBadge').hidden = !ne; $('calBadge').textContent = ne;
+}
+// 사이드바 접기(아이콘만) · 다크 모드
+function syncRail() { document.body.classList.toggle('slim', !!data.rail); $('sideCol').title = data.rail ? '사이드바 펴기' : '사이드바 접기'; }
+$('sideCol').onclick = () => { data.rail = !data.rail; syncRail(); save(); setTimeout(() => { fitPaper(); if (!$('line').hidden) renderLine(); }, 220); };
+function syncTheme() { const dk = document.documentElement.dataset.theme === 'dark'; $('themeTx').textContent = dk ? '라이트 모드' : '다크 모드'; }
+$('themeBtn').onclick = () => {
+  const dk = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dk ? 'dark' : 'light';
+  try { localStorage.setItem('geulbang.theme', dk ? 'dark' : 'light'); } catch (e) {}
+  syncTheme();
+};
+syncTheme();
 const goWrite = id => { setView('write'); openDoc(data.workId, id); focusEditor(); };
 const noWork = '<p class="hint">왼쪽에서 폴더를 골라 주세요.</p>';
 
@@ -4258,6 +4435,7 @@ function renderAll() {
   if (!listOf(w, data.docId)) data.docId = w?.docs[0]?.id || null;
   setPane(data.pane);
   openDoc(data.workId, data.docId);
+  syncRail(); syncPlotSub();
   setView('full');                                      // 열면 늘 전체 화면부터 (쓰기는 장면 옆 (쓰기)로)
 }
 // index.html을 그냥 더블클릭해서 열면(글방 프로그램 없이) 저장할 곳이 없어요.
