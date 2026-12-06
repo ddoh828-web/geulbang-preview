@@ -2276,6 +2276,7 @@ const SECS = { docs: '줄거리', scripts: '대본', board: '플롯', line: '타
 const SEC_IC = { docs: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>', scripts: '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M8 9.5h8M8 12.5h5"/>', board: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>', line: '<path d="M3.5 12h17"/><circle cx="7" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="17" cy="12" r="1.8"/>', cast: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5"/>' };
 const secOrder = () => { const o = (data.tord || []).filter(k => SECS[k]); return [...new Set([...o, ...Object.keys(SECS)])]; };
 function treeSec(w, k) {
+  if (k === 'docs' || k === 'cast') return '';          // 줄거리·등장인물은 사이드바 위 메뉴에 있어서 작품 아래에는 빼요 (작가 요청)
   const key = `t:${w._name || w.id}:${k}`, shut = isShut(key), here = w.id === data.workId;   // 묶음 제목을 누르면 접고 펴기
   const sortable = k === 'docs' || k === 'scripts' || k === 'cast';
   const head = small => `<div class="grp tg ${shut ? 'shut' : ''}" data-shut="${esc(key)}" data-sec="${k}" draggable="true" title="눌러서 접고 펴기 · 끌어서 묶음 순서 바꾸기"><svg class="gi" viewBox="0 0 24 24">${SEC_IC[k]}</svg>${SECS[k]}<small>${small}</small>${sortable ? `<button class="srt" data-sort="${k}" data-w="${w.id}" title="정렬">⇅</button>` : ''}</div>`;
@@ -2346,7 +2347,7 @@ function renderTree() {
   $('toolsNav').classList.toggle('shut', isShut('tools'));
   $('tree').innerHTML = data.works.map(w => `
     <div class="work ${w.open ? 'open' : ''} ${w.id === data.workId ? 'cur' : ''}">
-      <div class="work-row" data-w="${w.id}" title="눌러서 펼치기/접기">
+      <div class="work-row" data-w="${w.id}" title="눌러서 이 작품 열기 (지금 작품이면 펼치기/접기)">
         <span class="arrow">▶</span>
         <span class="t">${w.title ? esc(w.title) : '이름 없는 폴더'}</span>
         <button class="more" data-wmore="${w.id}" title="이름 바꾸기·삭제">⋯</button>
@@ -2374,7 +2375,12 @@ $('tree').onclick = e => {
   const doc = t.closest('.doc');
   if (doc) { pickDoc(doc.dataset.w, doc.dataset.d); return; }
   const row = t.closest('.work-row');
-  if (row) { const w = findWork(row.dataset.w); w.open = !w.open; save(); renderTree(); }
+  if (row) {                                           // 다른 작품 → 그 작품으로 바꾸기, 지금 작품 → 펼치기·접기
+    const w = findWork(row.dataset.w);
+    if (w.id !== data.workId) { w.open = true; openDoc(w.id, w.docs[0]?.id || w.scripts[0]?.id); if (data.view === 'home') setView('story'); }
+    else w.open = !w.open;
+    save(); renderTree();
+  }
 };
 function pickDoc(wid, did) {                         // 목록이나 미리보기에서 원고를 골랐을 때
   if (findWork(wid)?.docs.some(x => x.id === did)) { openDoc(wid, did); openStory(did); if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0); return; }   // 줄거리는 한 페이지에서
