@@ -1601,6 +1601,10 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
   .pms { display: inline-flex; gap: 3px; margin-left: auto; }
   .pm { width: 17px; height: 17px; border-radius: 4px; display: grid; place-items: center; font: 600 10px var(--sans); font-style: normal; color: var(--faint); box-shadow: inset 0 0 0 1px var(--rule); }
   .pm.h { color: #487ca5; box-shadow: inset 0 0 0 1px #487ca5; } .pm.y { color: #fff; background: #487ca5; box-shadow: none; }
+  [data-mvs][draggable="true"] { cursor: grab; }
+  .mv-ing { opacity: .4; }
+  .mv-drop { outline: 2px solid #2383e2; outline-offset: 2px; border-radius: 6px; }
+  tr.mv-drop { outline-offset: -2px; }
   @media (max-width: 760px) { .ls-wrap { padding: 22px 16px 60px; } .ls-grid { grid-template-columns: 1fr; } }
   /* 폰: 두 번 톡 눌러 확대되지 않게, 가로로 돌려도 글자가 커지지 않게 (입력칸을 누를 때 확대되는 건 viewport의 maximum-scale=1로 막아요) */
   html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -4367,7 +4371,7 @@ function renderBoard() {
       <div class="cards">${docs.map(d => {
         const sum = summaryOf(d), when = whenOf(d), who = cast.filter(c => mentions(d, c)).map(c => c.name), len = cntWith(plainOf(d.body));
         const cls = [d.id === data.docId && 'on', d.key && 'key', !len && 'empty'].filter(Boolean).join(' ');
-        return `<div class="card br ${cls}" data-d="${d.id}" draggable="true">
+        return `<div class="card br ${cls}" data-d="${d.id}" data-mvs="${d.id}" draggable="true">
           <div class="fbox"><span class="no">${two(no.get(d.id))}</span>${d.title ? esc(d.title) : '제목 없음'}<button class="edit" data-edit="${d.id}" title="요약·때·핵심 장면 고치기">✎</button></div>
           <div class="fcap ${sum ? '' : 'none'}">${sum ? esc(sum) : '아직 비어 있어요'}</div>
           <div class="fmeta">${[when, ...who, len ? fmt(len) + '자' : ''].filter(Boolean).map(esc).join(' · ')}</div>
@@ -4398,7 +4402,7 @@ function renderPTable() {
   const st = stagesOf(w), cast = castOf(w), two = n => String(n).padStart(2, '0');
   const rows = w.docs.map((d, i) => {
     const who = cast.filter(c => mentions(d, c) > 0).map(c => `<span class="pt-who">${esc(c.name)}</span>`).join(''), sc = scriptOfDoc(w, d);
-    return `<tr data-open="${d.id}" class="${d.id === data.docId ? 'on' : ''}">
+    return `<tr data-open="${d.id}" data-mvs="${d.id}" draggable="true" class="${d.id === data.docId ? 'on' : ''}">
       <td class="pt-no">${two(i + 1)}</td>
       <td class="pt-t"><b>${d.title ? esc(d.title) : '제목 없음'}</b>${d.key ? '<span class="pt-key">핵심</span>' : ''}<button class="pt-ed" data-edit="${d.id}" title="단계·요약·때 고치기">✎</button></td>
       <td><span class="pt-tag" style="--c:${STAGE_C[st[i]]}">${st[i]}</span></td>
@@ -4425,10 +4429,10 @@ function renderPCards() {
   let html = `${plotTabs()}<div class="pt-wrap"><h2 class="pv-h">${esc(w.title || '이름 없는 폴더')}<small>장면 ${w.docs.length}개</small></h2>`;
   for (const s of STAGES) {
     const ds = w.docs.map((d, i) => [d, i]).filter(([, i]) => st[i] === s);
-    html += `<div class="pc-st" style="--c:${STAGE_C[s]}"><span class="pt-tag">${s}</span><small>${STAGE_DESC[s]} · ${ds.length}장면</small></div><div class="pc-grid">`;
+    html += `<div class="pc-st" style="--c:${STAGE_C[s]}"><span class="pt-tag">${s}</span><small>${STAGE_DESC[s]} · ${ds.length}장면</small></div><div class="pc-grid" data-s="${s}">`;
     html += ds.map(([d, i]) => {
       const who = cast.filter(c => mentions(d, c) > 0).map(c => esc(c.name)).join(' · ');
-      return `<div class="pc ${d.key ? 'key' : ''} ${d.body.trim() ? '' : 'empty'} ${d.id === data.docId ? 'on' : ''}" data-open="${d.id}" style="--c:${STAGE_C[s]}">
+      return `<div class="pc ${d.key ? 'key' : ''} ${d.body.trim() ? '' : 'empty'} ${d.id === data.docId ? 'on' : ''}" data-open="${d.id}" data-mvs="${d.id}" draggable="true" style="--c:${STAGE_C[s]}">
         <div class="pc-top"><span>${two(i + 1)}</span>${whenOf(d) ? `<span>${esc(whenOf(d))}</span>` : ''}${progMarks(w, d)}<button class="pt-ed" data-edit="${d.id}" title="단계·요약·때 고치기">✎</button></div>
         <b>${d.title ? esc(d.title) : '제목 없음'}</b><p>${esc(summaryOf(d)) || '(비어 있어요)'}</p>
         <div class="pc-foot">${who ? `<span>${who}</span>` : '<span></span>'}<span>${fmt(cntWith(plainOf(d.body)))}자</span></div></div>`;
@@ -4436,31 +4440,39 @@ function renderPCards() {
   }
   $('board').innerHTML = html + '</div>';
 }
-// 카드 끌어서 단계·순서 바꾸기
-let cardDrag = null;
-$('board').ondragstart = e => { cardDrag = e.target.closest('.card')?.dataset.d || null; };
-$('board').ondragover = e => {
-  if (!cardDrag) return;
-  const col = e.target.closest('.col'); if (!col) return;
-  e.preventDefault();
-  document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop'));
-  const c = e.target.closest('.card');
-  (c && c.dataset.d !== cardDrag ? c : col).classList.add('drop');
-};
-$('board').ondrop = e => {
-  const col = e.target.closest('.col'); if (!cardDrag || !col) return;
-  e.preventDefault();
-  const w = work(); freezeStages(w);
-  const s = col.dataset.s, target = e.target.closest('.card')?.dataset.d;
-  const [m] = w.docs.splice(w.docs.findIndex(d => d.id === cardDrag), 1);
-  m.stage = s;
+// 플롯 장면 끌어서 옮기기 (순서도 · 카드 · 표 · 타임라인 · 인물 여정 모두): 다른 장면 위에 놓으면 그 자리로, 그 장면의 단계로 바뀌어요
+function sceneMove(id, tid, st) {
+  const w = work(); if (!w) return;
+  freezeStages(w);
+  const from = w.docs.findIndex(d => d.id === id), t = tid ? w.docs.find(d => d.id === tid) : null; if (from < 0 || (tid && !t)) return;
+  const origT = t ? w.docs.indexOf(t) : -1, [m] = w.docs.splice(from, 1);
   let at;
-  if (target && target !== m.id) at = w.docs.findIndex(d => d.id === target);
-  else { const k = STAGES.indexOf(s); at = 0; w.docs.forEach((x, i) => { if (STAGES.indexOf(x.stage) <= k) at = i + 1; }); }
+  if (t) { m.stage = t.stage; at = w.docs.indexOf(t) + (from < origT ? 1 : 0); }       // 뒤로 끌면 그 장면 뒤에, 앞으로 끌면 그 장면 앞에
+  else { m.stage = st; const k = STAGES.indexOf(st); at = 0; w.docs.forEach((x, i) => { if (STAGES.indexOf(x.stage) <= k) at = i + 1; }); }
   w.docs.splice(at, 0, m);
-  cardDrag = null; save(); renderTree(); renderBoard();
+  storySig = ''; save(); renderTree(); renderPlot();
+}
+let mvDrag = null;
+const mvClear = () => document.querySelectorAll('.mv-drop, .mv-ing').forEach(x => x.classList.remove('mv-drop', 'mv-ing'));
+const mvTarget = e => {
+  const t = e.target.closest?.('[data-mvs]'); if (t && t.closest('#board,#line')) return t.dataset.mvs === mvDrag ? null : { el: t, id: t.dataset.mvs };
+  const c = e.target.closest?.('[data-s]'); return c && c.closest('#board,#line') ? { el: c, s: c.dataset.s } : null;
 };
-$('board').ondragend = () => { cardDrag = null; document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); };
+document.addEventListener('dragstart', e => {
+  const el = e.target.closest?.('[data-mvs]'); if (!el || !el.closest('#board,#line')) return;
+  mvDrag = el.dataset.mvs; e.dataTransfer.setData('text/plain', mvDrag); e.dataTransfer.effectAllowed = 'move'; el.classList.add('mv-ing');
+});
+document.addEventListener('dragover', e => {
+  if (!mvDrag) return;
+  const t = mvTarget(e); document.querySelectorAll('.mv-drop').forEach(x => x !== t?.el && x.classList.remove('mv-drop'));
+  if (t) { e.preventDefault(); t.el.classList.add('mv-drop'); }
+});
+document.addEventListener('drop', e => {
+  if (!mvDrag) return;
+  const t = mvTarget(e), id = mvDrag; mvDrag = null; mvClear(); if (!t) return;
+  e.preventDefault(); sceneMove(id, t.id, t.s);
+});
+document.addEventListener('dragend', () => { mvDrag = null; mvClear(); });
 
 function editCard(id) {
   const w = work(), d = w.docs.find(x => x.id === id), s = stagesOf(w)[w.docs.indexOf(d)];
@@ -4470,8 +4482,10 @@ function editCard(id) {
     <label class="field">이야기 속 때</label><input class="ask-in" id="ecWhen" value="${esc(d.when || '')}" placeholder="${esc(autoWhen(d.body) || '예: 3월 첫 주, 그날 밤')}">
     <label class="field">단계</label><div class="fmt" id="ecStage">${STAGES.map(x => `<button data-s="${x}" class="${x === s ? 'on' : ''}">${x}</button>`).join('')}</div>
     <div class="checks" style="margin:2px 0 16px"><label><input type="checkbox" id="ecKey" ${d.key ? 'checked' : ''}> 핵심 장면 <span style="color:var(--muted);font-size:12px">(플롯에서 진한 상자로 보여요)</span></label></div>
+    <label class="field">순서</label><div class="fmt" id="ecMove"><button data-m="-1">◀ 한 칸 앞으로</button><button data-m="1">한 칸 뒤로 ▶</button></div>
     <div class="ask-btns"><button class="btn" data-close>취소</button><button class="btn" id="ecOk">저장</button></div>`);
   let ns = s;
+  $('ecMove').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const i = w.docs.indexOf(d), nb = w.docs[i + +b.dataset.m]; if (!nb) { toast(+b.dataset.m < 0 ? '맨 앞 장면이에요' : '맨 뒤 장면이에요'); return; } closeModal(); sceneMove(d.id, nb.id); toast(`${w.docs.indexOf(d) + 1}번째 장면으로 옮겼어요`); };
   $('ecStage').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; ns = b.dataset.s; $('ecStage').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
   $('ecOk').onclick = () => {
     freezeStages(w);
@@ -4502,7 +4516,7 @@ function renderLine() {
     const turn = k < rows.length - 1
       ? `<i class="turn ${rev ? 'l' : 'r'}" style="${rev ? `right:${100 - pc(0)}%` : `left:${pc(per - 1)}%`};width:${50 / per}%"></i>` : '';
     return `<div class="srow" style="--per:${per}">${hi > lo ? `<i class="sline" style="left:${pc(lo)}%;right:${100 - pc(hi)}%"></i>` : ''}${turn}
-      ${r.map(([d, i], j) => `<div class="stop ${d.id === data.docId ? 'on' : ''} ${d.key ? 'key' : ''}" data-open="${d.id}" style="grid-column:${col(j) + 1};--c:${STAGE_C[st[i]]}" title="${esc(summaryOf(d))}">
+      ${r.map(([d, i], j) => `<div class="stop ${d.id === data.docId ? 'on' : ''} ${d.key ? 'key' : ''}" data-open="${d.id}" data-mvs="${d.id}" draggable="true" style="grid-column:${col(j) + 1};--c:${STAGE_C[st[i]]}" title="${esc(summaryOf(d))}">
         <span class="sdot">${two(i + 1)}</span><span class="tick"></span><b>${ttl(d)}</b><small>${esc(whenOf(d)) || st[i]}</small></div>`).join('')}</div>`;
   }).join('');
 
@@ -4518,7 +4532,7 @@ function renderLine() {
     return `<table class="jm" style="width:${RH + ds.length * CW}px">
       <colgroup><col style="width:${RH}px">${ds.map(() => `<col style="width:${CW}px">`).join('')}</colgroup>
       <tr class="jm-st"><th class="lab">단계</th>${groups.map(g => `<th colspan="${g.n}" style="--c:${STAGE_C[g.s]}">${g.s}</th>`).join('')}</tr>
-      <tr class="jm-sc"><th class="lab">장면</th>${ds.map(([d, i]) => `<th data-i="${i}" data-open="${d.id}" style="--c:${STAGE_C[st[i]]}"><em>${two(i + 1)}</em>${ttl(d)}</th>`).join('')}</tr>
+      <tr class="jm-sc"><th class="lab">장면</th>${ds.map(([d, i]) => `<th data-i="${i}" data-open="${d.id}" data-mvs="${d.id}" draggable="true" style="--c:${STAGE_C[st[i]]}"><em>${two(i + 1)}</em>${ttl(d)}</th>`).join('')}</tr>
       <tr class="jm-when"><th class="lab">때</th>${cells(() => '', d => esc(whenOf(d)) || '·')}</tr>
       ${cast.map(c => `<tr class="jm-p"><th class="lab">${esc(c.name)}<small>${c.scenes}장면</small></th>${cells(
         i => { const k = [i >= c.first && i <= c.last && 'run', i === c.first && 'run-s', i === c.last && 'run-e'].filter(Boolean).join(' '); return k ? `class="${k}"` : ''; },
