@@ -2243,6 +2243,7 @@ const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: i
 async function writeFolder() {
   let names = null;
   for (const w of data.works) {
+    if (w._wait) continue;                                  // 아직 다 읽지 못한 작품은 쓰지 않아요
     if (!w._dir) {
       names ??= new Set((await FS.list(folder)).map(([n]) => n.toLowerCase()));
       const name = uniq(safe(w.title || '새 작품'), names); names.add(name.toLowerCase());
@@ -2348,6 +2349,11 @@ async function scanFolder() {
       try { await migrateWork(h, meta); m = await FS.read(h, META); meta = JSON.parse(m.text); subs = await dirs(); }
       catch (e) { console.error('예전 작품을 새 폴더로 옮기지 못했어요', name, e); w._v1 = true; }
     }
+    if (!w._v1 && !w._ok && Array.isArray(meta?.줄거리) && meta.줄거리.length) {   // 처음 읽을 때 장면 파일이 아직 덜 받아졌으면(폰) 기다려요. 이때 저장하면 장면 목록이 지워져요
+      let have = new Set(); try { have = new Set((await FS.list(await h.getDirectoryHandle(DOCS))).map(([n]) => n)); } catch (_) {}
+      if (meta.줄거리.some(e => e?.파일 && !have.has(e.파일)) && (w._waitN = (w._waitN || 0) + 1) <= 15) { w._wait = true; works.push(w); continue; }
+    }
+    w._wait = false; w._ok = true;
     const v1 = !!w._v1;
     if (meta && m.text !== w._meta) {
       w._meta = m.text;
@@ -2989,7 +2995,7 @@ async function mixDelete(w, id) {
 }
 // 문서 종류 바꾸기 (문서 위쪽 '종류' 단추)
 const KIND_BTNS = [['note', '메모'], ['story', '줄거리'], ['script', '대본'], ['novel', '원고']];
-const kbarHtml = t => `<div class="kbar"><span>종류</span>${KIND_BTNS.map(([k, l]) => `<button data-kto="${k}" class="${k === t ? 'on' : ''}" title="${l} 문서로 바꾸기">${l}</button>`).join('')}</div>`;
+const kbarHtml = () => '';   // 문서 종류 바꾸기(메모·줄거리·대본·원고)는 작가 요청으로 뺐어요 — 바꾸다 잘 쓴 글이 지워졌어요
 const scriptToMd = b => b.split('\n').map(l => l.replace(/^([^\t]+)\t+/, '**$1** ')).join('\n');
 const mdToScript = b => b.split('\n').map(l => l.replace(/^\*\*(.+?)\*\* ?/, '$1\t')).join('\n');
 function autoTitle(l) {                                   // 새 장면 이름: 문단 앞부분 (파일 이름이 돼요)
@@ -2997,16 +3003,7 @@ function autoTitle(l) {                                   // 새 장면 이름: 
   if (t.length > 16) { const c = t.slice(0, 16), sp = c.lastIndexOf(' '); t = sp > 6 ? c.slice(0, sp) : c; }
   return t.replace(/[.,!?…·~"'“”‘’]+$/, '');
 }
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-kto]'); if (!b) return;
-  const w = work(); if (!w) return;
-  let from, x;
-  if (data.view === 'story') from = 'story';
-  else if (data.view === 'notes') { x = curNote(); if (!x) return; from = x.kind === '소설' ? 'novel' : 'note'; }
-  else if (data.view === 'write' && isScript(cur())) { x = cur(); from = 'script'; }
-  if (!from || from === b.dataset.kto) return;
-  await convertDoc(w, from, x, b.dataset.kto);
-});
+
 async function convertDoc(w, from, x, to) {
   if (!w.mix?.length) w.mix = mixList(w).map(m => m.id);
   const swap = (a, c) => { const i = w.mix.indexOf(a); if (i >= 0) w.mix[i] = c; else w.mix.push(c); };
