@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>글방 미리보기</title>
 <script>
 { // 서버 대신 이 페이지 안의 작품 파일을 읽고 써요. 앱일 때는 이 기기(IndexedDB)에 저장해요.
@@ -1617,6 +1617,21 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
   .pm { width: 17px; height: 17px; border-radius: 4px; display: grid; place-items: center; font: 600 10px var(--sans); font-style: normal; color: var(--faint); box-shadow: inset 0 0 0 1px var(--rule); }
   .pm.h { color: #487ca5; box-shadow: inset 0 0 0 1px #487ca5; } .pm.y { color: #fff; background: #487ca5; box-shadow: none; }
   @media (max-width: 760px) { .ls-wrap { padding: 22px 16px 60px; } .ls-grid { grid-template-columns: 1fr; } }
+  /* 폰: 두 번 톡 눌러 확대되지 않게, 가로로 돌려도 글자가 커지지 않게 (입력칸을 누를 때 확대되는 건 viewport의 maximum-scale=1로 막아요) */
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @media (max-width: 760px) {
+    .wsw-box { padding-top: 14px; }
+    .wsw { padding: 9px 10px; } .wtile { width: 34px; height: 34px; font-size: 16px; }
+    .snav.qrow > button { padding: 9px 0 7px; font-size: 12.5px; }
+    .smenu .sm { padding: 11px 12px; font-size: 15.5px; gap: 12px; } .smenu .sm svg { width: 20px; height: 20px; }
+    .sfoot { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); } .sfoot .snav.tools button { padding: 8px 9px; }
+    .wswpop { left: 12px !important; right: 12px; min-width: 0; } .wswpop .wp-row { padding: 10px 8px !important; } .wswpop kbd { display: none; }
+    .hm-grid .hw-new { min-height: 0; height: auto; padding: 18px 0; flex-direction: row; gap: 8px; grid-column: 1 / -1; }
+    .ls-add { padding: 8px 14px; font-size: 14px; } .ls-mv { display: flex; } .ls-mv button { width: 30px; height: 30px; font-size: 12px; }
+    .ls-card { min-height: 0; }
+    .nk-pick { grid-template-columns: 1fr; } .nk { flex-direction: row; align-items: baseline; gap: 10px; padding: 12px; }
+    .lk-row { padding: 10px 8px; } .lk-row input { width: 18px; height: 18px; }
+  }
 
 </style>
 
@@ -2321,6 +2336,14 @@ async function scanFolder() {
     if (m) try { meta = JSON.parse(m.text); } catch (_) {}     // 고치는 중이라 깨져 있으면 이번엔 건너뛰기
     const dirs = async () => new Set((await FS.list(h)).filter(([, x]) => x.kind === 'directory').map(([n]) => n));   // 없는 폴더(예: 아직 안 쓴 대본)는 묻지 않기
     let subs = await dirs();
+    if (!w._v1 && meta && meta.형식 !== 2 && subs.has(DOCS)) {   // 새 모양 작품을 예전 글방(업데이트 안 된 폰 앱 등)이 덮어씀 → 앞서 읽어 둔 장면 목록으로 되살리기
+      let pm = null; try { pm = JSON.parse(w._meta || 'null'); } catch (_) {}
+      const ok = pm?.형식 === 2;
+      meta = { ...meta, 형식: 2, 줄거리: ok ? pm.줄거리 : undefined, 원고: ok ? pm.원고 : undefined, 노트: (meta.노트 || []).filter(x => x.종류 !== '소설'), 종류: meta.종류 ?? (ok ? pm.종류 : undefined) };
+      delete meta.목록;
+      console.warn('예전 글방이 덮어쓴 작품.json을 되살렸어요', name, ok);
+      setTimeout(() => { w._meta = ''; save(); }, 0);       // 바로 새 모양으로 다시 저장
+    }
     if (!w._v1 && ((meta && meta.형식 !== 2) || (!m && subs.has(OLD_DOCS) && !subs.has(DOCS)))) {   // 예전 형식 → 한 번만 옮기기
       try { await migrateWork(h, meta); m = await FS.read(h, META); meta = JSON.parse(m.text); subs = await dirs(); }
       catch (e) { console.error('예전 작품을 새 폴더로 옮기지 못했어요', name, e); w._v1 = true; }
