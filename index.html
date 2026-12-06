@@ -1152,6 +1152,52 @@
     .pc-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .pc { min-height: 120px; padding: 10px; }
   }
+  /* ── 등장인물: 노션 인물 페이지 (사진 · 이름 · 태그 · 설명 · 본문 · 설정 목록) ── */
+  .page.note.cast { width: min(920px, 100%); min-height: 0; padding: 40px 56px 90px; font: 15px/1.75 var(--sans); box-shadow: none; }
+  .note.cast .title { font: 700 32px/1.3 var(--sans); margin: 6px 0 14px; }
+  .note.cast #castHint { margin: -8px 0 12px !important; font-size: 12.5px; }
+  .cav-wrap { position: relative; width: 72px; height: 72px; margin-bottom: 6px; }
+  .cav { width: 72px; height: 72px; padding: 0; border-radius: 50%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         background: #f1f1ef; color: var(--muted); font: 600 26px var(--sans); box-shadow: 0 0 0 1px rgba(15,15,15,.06); }
+  .cav small { font: 500 10.5px var(--sans); opacity: 0; transition: opacity .15s; margin-top: -2px; }
+  .cav:hover small { opacity: 1; }
+  .cav:hover { background: #e9e9e7; }
+  .cav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cav.has:hover img { filter: brightness(.9); }
+  .cav-x { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--muted); font-size: 13px; line-height: 1; box-shadow: var(--pop, 0 2px 6px rgba(0,0,0,.2)); display: none; }
+  .cav-wrap:hover .cav-x:not([hidden]) { display: block; }
+  .cprops { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font: 14px/1.6 var(--sans); }
+  .cp-row { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+  .cp-k { flex: none; width: 150px; display: flex; align-items: center; gap: 8px; padding: 4px 6px; color: var(--muted); }
+  .cp-k svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cp-v { flex: 1; min-width: 0; padding: 3px 6px; border-radius: 4px; }
+  .cp-v:hover { background: rgba(55,53,47,.04); }
+  .cp-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: text; min-height: 32px; }
+  .cp-tag { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 8px; border: 1px solid; border-radius: 4px; font-size: 13px; line-height: 1.6; }
+  .cp-tag button { width: 16px; height: 16px; padding: 0; font-size: 12px; line-height: 1; color: inherit; opacity: .5; border-radius: 3px; }
+  .cp-tag button:hover { opacity: 1; background: rgba(0,0,0,.06); }
+  .cp-tin { flex: 1; min-width: 90px; border: 0; outline: none; background: none; font: 13.5px var(--sans); color: var(--ink); padding: 2px 0; }
+  .cp-tin::placeholder, .cp-desc::placeholder { color: rgba(55,53,47,.35); }
+  .cp-desc { display: block; width: 100%; resize: none; overflow: hidden; border: 0; outline: none; background: none; padding: 2px 0; font: 14px/1.65 var(--sans); color: var(--ink); }
+  .note.cast .lines > .tr:not(.cur) { border: 1px solid var(--line); margin-top: -1px; }
+  .note.cast .lines > .tr:not(.cur) .td { padding: .45em .7em; font-size: 14px; }
+  .note.cast .lines > .tr:not(.cur) .td ~ .td { border-left: 1px solid var(--line); }
+  .note.cast .lines > .tr[style*="--cols:2"]:not(.cur) { grid-template-columns: minmax(90px, 22%) 1fr; }
+  .note.cast .lines > .tr:not(.cur) .td:nth-child(2) { background: #f7f7f5; color: #55534e; }
+  .note.cast .lines > div:not(.tr) + .tr { margin-top: 1em; }
+  .cplus { position: relative; margin-top: 8px; }
+  .cplus-b { display: block; width: 100%; height: 22px; border-radius: 4px; background: rgba(55,53,47,.05); color: var(--muted); font: 300 18px/1 var(--sans); }
+  .cplus-b:hover { background: rgba(55,53,47,.09); color: var(--ink); }
+  .cmenu { position: absolute; left: 0; top: 30px; z-index: 20; width: 160px; padding: 6px; background: #fff; border-radius: 10px; box-shadow: var(--pop, 0 8px 24px rgba(0,0,0,.18)); display: flex; flex-direction: column; }
+  .cmenu button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; font: 500 14px var(--sans); color: var(--ink); text-align: left; }
+  .cmenu button:hover { background: rgba(55,53,47,.06); }
+  .cmenu svg { width: 18px; height: 18px; fill: none; stroke: #9b9a97; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .note.cast .note-foot { position: static; margin-top: 30px; text-align: right; }
+  @media (max-width: 760px) {
+    body.phone .page.note.cast { padding: 22px 16px 60px; font-size: 15px; }
+    .note.cast .title { font-size: 26px; }
+    .cp-k { width: 76px; padding-left: 0; }
+  }
 </style>
 
 <aside class="side" id="side">
@@ -1272,9 +1318,17 @@
   <div class="memo" id="notes" hidden>
     <div class="tabs" id="tabs"></div>
     <div class="page note" id="note">
+      <div class="cav-wrap" id="cavWrap" hidden><button class="cav" id="cav" title="사진 넣기·바꾸기"></button><button class="cav-x" id="cavX" title="사진 빼기">×</button><input type="file" id="cavFile" accept="image/*" hidden></div>
       <input class="title" id="noteTitle" placeholder="메모 제목" maxlength="60">
       <p class="hint" id="castHint" hidden style="margin:-14px 0 18px">이름을 <b>남편/아버지</b>처럼 /로 나눠 적으면 둘 다 같은 사람으로 알아봐요. 대본의 이름 단추와 타임라인 인물 줄이 여기서 만들어져요.</p>
+      <div class="cprops" id="cprops" hidden></div>
       <div class="body ed lines" id="noteBody" contenteditable="true" spellcheck="false" lang="ko" data-mode="md"></div>
+      <div class="cplus" id="cplus" hidden><button class="cplus-b" id="cplusB" title="덧붙이기">+</button>
+        <div class="cmenu" id="cmenu" hidden>
+          <button data-cadd="text"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>텍스트</button>
+          <button data-cadd="table"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="18" height="6" rx="1.5"/></svg>설정 목록</button>
+          <button data-cadd="image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>이미지</button>
+        </div></div>
       <div class="note-foot"><button id="noteDel">이 메모 삭제</button></div>
     </div>
   </div>
@@ -1744,7 +1798,7 @@ async function writeFolder() {
     if (w.scripts.length) await writeItems(await w._dir.getDirectoryHandle(SCRIPTS, { create: true }), w.scripts, true);   // 대본·인물은 쓸 때만 폴더를 만들어요
     if (w.cast.length) await writeItems(await w._dir.getDirectoryHandle(CAST, { create: true }), w.cast);
     const meta = JSON.stringify({ 제목: w.title, 원고: w.docs.map(d => ({ 파일: d._file, 제목: d.title, ...extrasOut(d) })), 노트: w.notes.map(n => ({ 파일: n._file, 제목: n.title })),
-      ...(w.cast.length ? { 인물: w.cast.map(n => ({ 파일: n._file, 제목: n.title })) } : {}),
+      ...(w.cast.length ? { 인물: w.cast.map(n => ({ 파일: n._file, 제목: n.title, ...(n.photo ? { 사진: n.photo } : {}), ...(n.tags?.length ? { 태그: n.tags } : {}), ...(n.desc ? { 설명: n.desc } : {}) })) } : {}),
       ...(w.scripts.length ? { 대본: w.scripts.map(n => ({ 파일: n._file, 제목: n.title })) } : {}) }, null, 2) + '\n';
     if (meta !== w._meta) { await FS.write(w._dir, META, meta); w._meta = meta; }
   }
@@ -1862,6 +1916,13 @@ async function scanItems(wdir, sub, list, prev, changed, keepOrder) {
           : e[j] == null || e[j] === '' ? undefined : String(e[j]);
         if (v !== x[k]) { x[k] = v; touched = true; }
       }
+    }
+    if (sub === CAST && entries.has(n)) {           // 인물 사진·태그·설명 (작품.json)
+      const e = entries.get(n), photo = e.사진 ? String(e.사진) : undefined, desc = e.설명 ? String(e.설명) : undefined;
+      const tags = Array.isArray(e.태그) ? e.태그.map(String).filter(Boolean) : undefined;
+      if (photo !== x.photo) { x.photo = photo; touched = true; }
+      if (desc !== x.desc) { x.desc = desc; touched = true; }
+      if (JSON.stringify(tags || []) !== JSON.stringify(x.tags || [])) { x.tags = tags; touched = true; }
     }
     items.push(x);
   }
@@ -2801,11 +2862,69 @@ function renderNotes() {
     : '<p style="color:var(--muted);font-size:13px;margin:0">폴더를 먼저 골라 주세요.</p>';
   $('noteTitle').placeholder = k.title; $('noteDel').textContent = k.del;
   $('noteBody').style.setProperty('--ph', JSON.stringify(k.body));
-  $('castHint').hidden = k.key !== 'cast';
+  const isCast = k.key === 'cast';
+  $('note').classList.toggle('cast', isCast);
+  $('castHint').hidden = !isCast || !!n?.title;
+  $('cavWrap').hidden = $('cprops').hidden = $('cplus').hidden = !isCast; $('cmenu').hidden = true;
   $('note').hidden = !n;
-  if (n) { $('noteTitle').value = n.title; edSet($('noteBody'), n.body); growNote(); }
+  if (n) { $('noteTitle').value = n.title; edSet($('noteBody'), n.body); if (isCast) renderCastProps(n); growNote(); }
 }
-function growNote() { if (data && !$('notes').hidden) paginate($('note'), $('noteTitle'), $('noteBody'), $('notes')); }
+function growNote() {
+  if (!data || $('notes').hidden) return;
+  if (data.view !== 'cast') { paginate($('note'), $('noteTitle'), $('noteBody'), $('notes')); return; }
+  const page = $('note'), to = $('noteBody');                     // 인물 페이지는 용지 모양 없이 노션 페이지처럼
+  if (!composing) { to.querySelectorAll('.psp').forEach(x => x.remove()); for (const d of to.children) if (d.style.paddingTop) d.style.paddingTop = ''; }
+  page.classList.remove('sheets'); page.style.minHeight = ''; page.querySelector(':scope > .pmarks')?.remove();
+}
+// ── 인물 페이지: 사진 · 태그 · 설명 (작품.json의 "인물" 항목에 "사진", "태그", "설명"으로 저장) ──
+const TAG_C = [['#f1f1ef', '#787774'], ['#f4eeee', '#976d57'], ['#fbecdd', '#cc782f'], ['#fbf3db', '#c29343'], ['#edf3ec', '#548164'], ['#e7f3f8', '#487ca5'], ['#f1edf6', '#8a67ab'], ['#f9eef3', '#b35488'], ['#fdebec', '#c4554d']];
+const tagC = t => { let h = 2166136261; for (const c of t) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return TAG_C[1 + h % (TAG_C.length - 1)]; };   // 회색은 빼고 이름마다 늘 같은 색
+function renderCastProps(n) {
+  const nm = (n.title || '').split('/')[0].trim();
+  $('cav').innerHTML = n.photo ? `<img src="${escA(imgSrc(n.photo))}" alt="">` : `<span>${esc(nm.slice(0, 1) || '?')}</span><small>사진</small>`;
+  $('cav').classList.toggle('has', !!n.photo); $('cavX').hidden = !n.photo;
+  $('cprops').innerHTML = `
+    <div class="cp-row"><span class="cp-k"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.3"/></svg>태그</span>
+      <div class="cp-v cp-tags">${(n.tags || []).map((t, i) => { const [bg, fg] = tagC(t); return `<span class="cp-tag" style="background:${bg};color:${fg};border-color:${fg}33">${esc(t)}<button data-untag="${i}" title="태그 빼기">×</button></span>`; }).join('')}<input class="cp-tin" id="cpTag" placeholder="${n.tags?.length ? '+' : '+ 태그 (예: 주인공)'}" maxlength="20"></div></div>
+    <div class="cp-row"><span class="cp-k"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>설명</span>
+      <div class="cp-v"><textarea class="cp-desc" id="cpDesc" rows="1" placeholder="한두 줄로 이 인물을 소개해 주세요">${esc(n.desc || '')}</textarea></div></div>`;
+  growDesc();
+}
+const growDesc = () => { const t = $('cpDesc'); if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } };
+$('cprops').addEventListener('input', e => {
+  if (e.target.id === 'cpDesc') { const n = curNote(); n.desc = e.target.value.trim() ? e.target.value : undefined; growDesc(); save(); }
+});
+$('cprops').addEventListener('keydown', e => {
+  if (e.target.id !== 'cpTag' || e.isComposing) return;
+  const n = curNote(), v = e.target.value.trim().replace(/,$/, '');
+  if ((e.key === 'Enter' || e.key === ',') && v) {
+    e.preventDefault(); n.tags = [...new Set([...(n.tags || []), v])]; save(); renderCastProps(n); $('cpTag').focus();
+  } else if (e.key === 'Backspace' && !e.target.value && n.tags?.length) { n.tags = n.tags.slice(0, -1); save(); renderCastProps(n); $('cpTag').focus(); }
+});
+$('cprops').addEventListener('focusout', e => { if (e.target.id === 'cpTag' && e.target.value.trim()) { const n = curNote(); n.tags = [...new Set([...(n.tags || []), e.target.value.trim()])]; save(); renderCastProps(n); } });
+$('cprops').addEventListener('click', e => {
+  const b = e.target.closest('[data-untag]'); if (!b) { if (e.target.closest('.cp-tags')) $('cpTag')?.focus(); return; }
+  const n = curNote(); n.tags = n.tags.filter((_, i) => i !== +b.dataset.untag); if (!n.tags.length) n.tags = undefined; save(); renderCastProps(n);
+});
+$('cav').onclick = () => { if (!work()?._name) { toast('폴더를 먼저 골라 주세요'); return; } $('cavFile').click(); };
+$('cavX').onclick = () => { const n = curNote(); n.photo = undefined; save(); renderCastProps(n); };
+$('cavFile').onchange = async () => {
+  const f = $('cavFile').files[0]; $('cavFile').value = ''; if (!f) return;
+  const rel = await saveImage(f); if (!rel) return;
+  const n = curNote(); n.photo = rel; save(); renderCastProps(n);
+};
+// 아래 + : 텍스트 · 설정 목록(두 칸 표) · 이미지를 맨 끝에 덧붙이기
+$('cplusB').onclick = e => { e.stopPropagation(); $('cmenu').hidden = !$('cmenu').hidden; };
+document.addEventListener('click', e => { if (!e.target.closest('#cplus')) $('cmenu').hidden = true; });
+$('cmenu').onclick = e => {
+  const b = e.target.closest('[data-cadd]'); if (!b) return;
+  $('cmenu').hidden = true;
+  const ed = $('noteBody'), last = Math.max(0, ed.children.length - 1);
+  ed.focus(); caretSet(ed, { line: last, col: 1e9 }); rbSel = { ed, a: last, b: last };
+  if (b.dataset.cadd === 'text') insertLines('');
+  else if (b.dataset.cadd === 'table') insertLines('| 이름 | ' + ($('noteTitle').value.split('/')[0].trim() || ' ') + ' |\n| 외모 |   |\n| 욕망 |   |\n| 거주 |   |\n| 버릇 |   |');
+  else $('rbFile').click();
+};
 $('tabs').onclick = e => {
   const id = e.target.closest('[data-n]')?.dataset.n, k = nk(); if (!id) return;
   if (id === '+') { const n = { id: uid(), title: '', body: '' }; work()[k.key].push(n); data['sel_' + k.key] = n.id; renderNotes(); $('noteTitle').focus(); }
@@ -3966,6 +4085,17 @@ function findPop() {
   $('fq').oninput();
 }
 // 그림 넣기: 작품 폴더의 '그림/'에 저장하고 '![이름](../그림/파일)' 줄을 넣어요
+async function saveImage(f) {                             // 그림 파일을 작품 폴더 '그림/'에 저장하고 '../그림/파일' 경로를 돌려줘요
+  const w = work(); if (!w?._name) { toast('폴더를 먼저 골라 주세요'); return null; }
+  if (f.size > 15e6) { toast('그림이 너무 커요 (15MB까지)'); return null; }
+  const ext = (f.name.match(/\.(png|jpe?g|gif|webp|bmp)$/i)?.[1] || '').toLowerCase();
+  if (!ext) { toast('png, jpg, gif, webp 그림만 넣을 수 있어요'); return null; }
+  const base = safe(f.name.replace(/\.[^.]+$/, '')).slice(0, 40) || '그림', name = `${base}-${Date.now().toString(36)}.${ext}`;
+  const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  try { await api('writebin', { path: `${w._name}/그림/${name}`, b64 }); }
+  catch (e) { toast('그림을 저장하지 못했어요. 글방을 껐다가 다시 켜 주세요'); console.error(e); return null; }
+  return `../그림/${encodeURI(name)}`;
+}
 $('rbFile').onchange = async () => {
   const f = $('rbFile').files[0]; $('rbFile').value = ''; if (!f) return;
   const w = work(); if (!w?._name) { toast('폴더를 먼저 골라 주세요'); return; }
