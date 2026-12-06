@@ -1333,6 +1333,97 @@
   [data-theme=dark] kbd { border-color: #3a3a3a; color: #7f7f7f; background: none; }
   [data-theme=dark] .cal-add { border-color: rgba(255,255,255,.2); }
   [data-theme=dark] .cp-tin::placeholder, [data-theme=dark] .cp-desc::placeholder { color: rgba(255,255,255,.3); }
+  /* ── 홈: 내 작품 ── */
+  .home { flex: 1; overflow: auto; padding: 28px 40px 80px; font-family: var(--sans); }
+  .hm-wrap { max-width: 1100px; margin: 0 auto; }
+  .hm-h { margin: 8px 0 22px; font: 700 30px var(--sans); color: var(--ink); }
+  .hm-h small { margin-left: 12px; font: 400 14px var(--sans); color: var(--muted); }
+  .hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .hw { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; background: var(--paper);
+        box-shadow: 0 0 0 1px var(--rule), 0 2px 4px rgba(15,15,15,.06); transition: box-shadow .15s, transform .15s; }
+  .hw:hover { box-shadow: 0 0 0 1px var(--rule), 0 8px 20px rgba(15,15,15,.1); transform: translateY(-1px); }
+  .hw.on { box-shadow: 0 0 0 2px var(--accent); }
+  .hw-cover { height: 96px; display: flex; align-items: center; justify-content: center; font: 700 40px var(--serif); }
+  .hw-body { padding: 12px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .hw-body b { font: 600 16px var(--sans); color: var(--ink); }
+  .hw-meta, .hw-foot { font-size: 12.5px; color: var(--muted); }
+  .hw-foot { display: flex; justify-content: space-between; }
+  .hw-bar { display: flex; gap: 2px; height: 5px; border-radius: 3px; overflow: hidden; }
+  .hw-new { align-items: center; justify-content: center; gap: 6px; min-height: 200px; background: none; box-shadow: none; border: 1px dashed rgba(127,127,127,.35); color: var(--muted); font-size: 14px; }
+  .hw-new span { font-size: 28px; font-weight: 300; }
+  .hw-new:hover { background: var(--hov); color: var(--ink); box-shadow: none; }
+  .hm-h2 { margin: 38px 0 10px; font: 600 15px var(--sans); color: var(--muted); }
+  .hm-recent { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .hm-recent button { display: flex; align-items: baseline; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
+  .hm-recent button:hover { background: var(--hov); }
+  .hm-recent b { font-weight: 500; color: var(--ink); }
+  .hm-recent span { flex: 1; font-size: 12.5px; color: var(--muted); }
+  .hm-recent small { font-size: 12px; color: var(--faint); }
+
+  /* ── 줄거리 한 페이지 (용지 여백·글꼴은 내보내기 설정 그대로, 쪽 나눔 없이 이어서) ── */
+  .story { flex: 1; overflow: auto; padding: 8px 20px 140px; }
+  .spage { counter-reset: para; width: min(var(--pw), 100%); margin: 0 auto; padding: 36px var(--mr) 60px var(--ml); background: var(--paper);
+           font-family: var(--pf); font-size: var(--fs); line-height: var(--lhr); }
+  .sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 1em; font-family: var(--sans); }
+  .sp-head h1 { margin: 0; font: 700 2.2em/1.25 var(--sans); }
+  .sp-meta { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+  .sp-pn { padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; font: 500 12.5px var(--sans); color: var(--muted); }
+  .sp-pn:hover { background: var(--hov); color: var(--ink); }
+  .sp-pn.on { background: var(--sel); color: var(--ink); border-color: transparent; }
+  .spage .fstage { margin: 2.2em 0 .4em; }
+  .ss { position: relative; padding: .4em 0 .8em; scroll-margin-top: 16px; }
+  .ss-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: .5em; }
+  .ss-no { flex: none; min-width: 1.6em; font: 600 .95em var(--sans); color: var(--faint); }
+  .ss.on .ss-no { color: var(--accent); }
+  .ss-title { flex: 1; min-width: 0; border: 0; outline: none; background: none; padding: 0; font: 700 1.25em/1.5 var(--pf); color: var(--ink); }
+  .ss-title::placeholder { color: rgba(127,127,127,.45); }
+  .ss-when { font: 12px var(--sans); color: var(--muted); white-space: nowrap; }
+  .ss-ed { min-height: 1.6em; }
+  .ss + .fstage, .ss + .ss { margin-top: .6em; }
+  .ss + .ss { border-top: 1px dashed var(--line); padding-top: 1.1em; }
+  .spage.pnum .ss-ed > div:not(.h1, .h2, .h3, .hr, .tr, .img):not(:has(> br:only-child)) { counter-increment: para; position: relative; }
+  .spage.pnum .ss-ed > div:not(.h1, .h2, .h3, .hr, .tr, .img):not(:has(> br:only-child))::after {
+    content: counter(para); position: absolute; left: -3.6em; top: 0; width: 2.6em; text-align: right; font: 11px/inherit var(--sans); line-height: inherit; color: var(--faint); text-indent: 0; }
+  .ss-add { display: block; width: 100%; margin-top: 1.6em; padding: 10px; border: 1px dashed rgba(127,127,127,.35); border-radius: 8px; font: 13.5px var(--sans); color: var(--muted); }
+  .ss-add:hover { background: var(--hov); color: var(--ink); }
+
+  /* ── 화면 분할 ── */
+  .split { position: relative; flex: none; display: flex; flex-direction: column; min-width: 320px; max-width: 70vw; background: var(--paper); border-left: 1px solid var(--rule); }
+  .sp-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 3; }
+  .sp-resize:hover, body.resizing .sp-resize { background: rgba(35,131,226,.25); }
+  body.resizing { user-select: none; cursor: col-resize; }
+  .sp-bar { flex: none; height: 45px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--rule); color: var(--faint); }
+  .sp-bar svg { flex: none; }
+  .sp-bar select { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: none; font: 500 14px var(--sans); color: var(--ink); cursor: pointer; outline: none; }
+  .sp-bar select:hover { background: var(--hov); }
+  .sp-bar button { width: 28px; height: 28px; border-radius: 6px; font-size: 18px; color: var(--muted); }
+  .sp-bar button:hover { background: var(--hov); color: var(--ink); }
+  .sp-scroll { flex: 1; overflow: auto; }
+  .sp-page { padding: 28px 36px 120px; font-family: var(--pf); font-size: var(--fs); line-height: var(--lhr); }
+  .sp-title { font: 700 1.5em/1.4 var(--pf); margin-bottom: .8em; }
+  .sp-read { padding: .4em .6em .6em; margin: 0 -.6em; border-radius: 6px; cursor: pointer; }
+  .sp-read:hover { background: var(--hov); }
+  .sp-read h4 { margin: 0 0 .3em; font: 700 1.05em/1.5 var(--pf); }
+  .sp-read .lines.none { color: var(--faint); }
+  .sp-page .fstage { margin: 1.6em 0 .3em; }
+  @media (max-width: 900px) { .split { display: none !important; } }
+  @media (max-width: 760px) {
+    .home { padding: 14px 14px 60px; }
+    .hm-h { font-size: 24px; }
+    .hm-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hw-cover { height: 70px; font-size: 30px; }
+    .story { padding: 0 0 150px; }
+    .spage { width: auto; padding: 18px 16px 40px 16px; font-size: 17px; line-height: 1.8; }
+    .spage.pnum .spage, .spage.pnum .ss-ed { padding-left: 1.6em; }
+    .spage.pnum .ss-ed > div::after { left: -2.2em !important; width: 1.8em !important; }
+  }
+  [data-theme=dark] .hw { background: #202020; }
+  [data-theme=dark] .hw-cover { filter: brightness(.45) saturate(1.3); }
+  /* 사이드바: 메뉴가 길어져서 사이드바 전체를 한꺼번에 굴려요 (작품 목록이 눌리지 않게) */
+  .side-main { overflow-y: auto; overflow-x: visible; scrollbar-width: thin; }
+  .side .tree, .side .thumbs { flex: none; overflow: visible; }
+  .side .tools { flex: none; }
+  .side-foot { margin-top: auto; position: sticky; bottom: 0; background: var(--side); z-index: 2; }
 </style>
 
 <aside class="side" id="side">
@@ -1340,7 +1431,8 @@
   <div class="side-head"><span class="logo">글</span><b>글방</b></div>
   <button class="side-col" id="sideCol" title="사이드바 접기·펴기"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <div class="snav vnav" id="views">
-    <button data-v="full" title="전체"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16.5h5"/></svg><span>전체</span></button>
+    <button data-v="home" title="홈"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>홈</span></button>
+    <button data-v="story" title="줄거리 (한 페이지)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16.5h5"/></svg><span>줄거리</span></button>
     <button data-v="board" title="플롯"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4.5a8 8 0 108.9 9h-8.9z"/><path d="M13.5 3.2a7.6 7.6 0 017.3 7.3h-7.3z"/></svg><span>플롯</span><i class="vchev" data-pexp title="펼치기·접기"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
     <div class="vsub" id="plotSub"><button data-pv="board">순서도</button><button data-pv="line">타임라인</button><button data-pv="jm">인물 여정</button><button data-pv="table">표</button><button data-pv="cards">카드</button></div>
     <button data-v="cast" title="등장인물"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.4c1.5-1.9 3.3-2.9 5.4-2.9s3.9 1 5.4 2.9"/></svg><span>등장인물</span><b class="vbadge mint" id="castBadge" hidden></b></button>
@@ -1362,6 +1454,7 @@
     <button data-tool="timer" title="정한 시간 동안 쓰기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.5 2M10 3h4"/></svg><span>타이머</span><span class="rail-badge" id="wtBadge" hidden></span></button>
     <button data-tool="focus" title="종이만 남기기 (Ctrl+Shift+Enter)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2"/></svg><span>집중 모드</span></button>
     <button data-tool="trash" title="지운 글 되살리기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>휴지통</span></button>
+    <button data-tool="split" title="화면을 둘로 나눠 왼쪽과 오른쪽에 다른 글 띄우기 (Ctrl+Shift+\\)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>화면 분할</span></button>
     <button data-tool="settings" title="오늘 목표 · 자동 바꾸기 · 단축키"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>설정</span></button>
   </div>
   <div class="where" id="where" title="탐색기에서 글이 저장된 폴더 열기"></div>
@@ -1449,6 +1542,8 @@
     <p class="fbnote">한글·워드·PDF로 내보낼 때도 이 모양 그대로 나가요.</p>
   </div>
   <div class="full" id="full" hidden></div>
+  <div class="home" id="home" hidden></div>
+  <div class="story" id="story" hidden></div>
   <div class="board" id="board" hidden></div>
   <div class="line" id="line" hidden></div>
   <div class="cal" id="cal" hidden></div>
@@ -1491,6 +1586,11 @@
     </button>
   </div>
 </main>
+<aside class="split" id="split" hidden>
+  <div class="sp-resize" id="spResize" title="끌어서 너비 바꾸기"></div>
+  <div class="sp-bar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><select id="spSel" title="오른쪽에 띄울 글"></select><button id="spClose" title="화면 분할 닫기">×</button></div>
+  <div class="sp-scroll" id="spScroll"><div class="sp-page" id="spPage"><input class="title sp-title" id="spTitle" placeholder="제목" maxlength="200"><div id="spHost"></div></div></div>
+</aside>
 
 <div class="modal-bg" id="modalBg" hidden><div class="modal" id="modal"></div></div>
 
@@ -1919,7 +2019,7 @@ function uniq(base, taken, ext = '') {        // 이름이 겹치면 '이름 (2)
   while (taken.has(n.toLowerCase())) n = `${base} (${i++})${ext}`;
   return n;
 }
-const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, plotShut: data.plotShut, rail: data.rail, fullKind: data.fullKind, opt: data.opt, range: data.range });
+const prefs = () => ({ workDir: work()?._name, docFile: cur()?._file, docKind: isScript(cur()) ? 'script' : 'doc', side: data.side, ref: data.ref, refTab: data.refTab, fmt: data.fmt, view: data.view, pane: data.pane, shut: data.shut, tord: data.tord, goal: data.goal, subs: data.subs, subsOn: data.subsOn, spell: data.spell, wtSound: data.wtSound, wtMin: data.wtMin, gsAll: data.gsAll, fullNotes: data.fullNotes, plotV: data.plotV, plotShut: data.plotShut, rail: data.rail, pnum: data.pnum, split: data.split, splitOn: data.splitOn, splitW: data.splitW, fullKind: data.fullKind, opt: data.opt, range: data.range });
 
 // 메모리의 글 → 폴더 (바뀐 것만 씀)
 async function writeFolder() {
@@ -2086,6 +2186,7 @@ function refreshView(changed) {
   const n = !$('notes').hidden && curNote();
   if (n && changed.includes(n) && edText($('noteBody')) !== n.body) { edSet($('noteBody'), n.body, true); growNote(); }
   setCrumb(); renderTree(); renderCount(); renderPlot();
+  changed.forEach(x => splitSync(x));
   if (!$('notes').hidden && changed.some(x => [...work().notes, ...work().cast].includes(x))) renderNotes();
   if (changed.length) toast(`바깥에서 고친 내용을 불러왔어요: ${changed.map(x => x.title || '제목 없음').slice(0, 3).join(', ')}${changed.length > 3 ? ' 외' : ''}`);
 }
@@ -2164,7 +2265,7 @@ function sortMenu(btn) {
 }
 document.addEventListener('click', e => { if (!$('treePop').hidden && !e.target.closest('#treePop,[data-sort]')) $('treePop').hidden = true; });
 function refreshViews() {                                // 순서가 바뀌면 보고 있는 화면도 다시
-  if (isPlot(data.view) || data.view === 'full') setView(data.view);
+  if (isPlot(data.view) || data.view === 'story' || data.view === 'home') setView(data.view);
   else if (data.view === 'cast') renderNotes();
   renderPlot?.();
 }
@@ -2218,6 +2319,7 @@ $('tree').onclick = e => {
   if (row) { const w = findWork(row.dataset.w); w.open = !w.open; save(); renderTree(); }
 };
 function pickDoc(wid, did) {                         // 목록이나 미리보기에서 원고를 골랐을 때
+  if (findWork(wid)?.docs.some(x => x.id === did)) { openDoc(wid, did); openStory(did); if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0); return; }   // 줄거리는 한 페이지에서
   if (data.view !== 'write') setView('write');           // 어느 화면에 있든 그 글(페이지)을 쓰기 화면으로 바로 열어요
   openDoc(wid, did);
   if (PHONE.matches) setTimeout(() => $('side').hidden = true, 0);
@@ -2403,6 +2505,7 @@ $('tree').ondragend = () => { drag = null; secDrag = null; renderTree(); };
 
 function openDoc(workId, docId) {
   if (!navMoving && data.docId && data.docId !== docId) { navBack.push([data.workId, data.docId]); if (navBack.length > 50) navBack.shift(); navFwd.length = 0; }
+  const workChanged = data.workId !== workId;
   data.workId = workId; data.docId = docId; thumbP = 0;
   const w = work(), d = cur();
   if (w) w.open = true;
@@ -2420,12 +2523,15 @@ function openDoc(workId, docId) {
   setCrumb();
   renderTree(); renderCount(); renderPlot(); syncRibbon(); save();
   if (!$('notes').hidden) renderNotes();
+  if (!$('split').hidden && workChanged) { data.split = null; toggleSplit(true); }
 }
 function setCrumb() {                                  // 위쪽에 지금 어디에 있는지: 폴더 › 화면(또는 줄거리·단계 / 대본) › 글
   const w = work(), d = cur(), v = data.view;
   const VN = { full: '전체', board: '플롯', line: '타임라인', cast: '등장인물', notes: '메모', cal: '달력' };
-  let parts = w ? [w.title || '이름 없는 폴더'] : [];
-  if (w && v === 'write' && d) {
+  let parts = w && v !== 'home' ? [w.title || '이름 없는 폴더'] : ['홈'];
+  if (w && v === 'story') {
+    parts.push('줄거리'); const i = d ? w.docs.indexOf(d) : -1; if (i >= 0) parts.push(`${i + 1}. ${d.title || '제목 없음'}`);
+  } else if (w && v === 'write' && d) {
     const sc = listOf(w, d.id) === w.scripts, list = sc ? w.scripts : w.docs, i = list.indexOf(d);
     parts.push(sc ? '대본' : '줄거리 · ' + (stagesOf(w)[i] || ''), `${i + 1}. ${d.title || '제목 없음'}`);
   } else if (w && isPlot(v)) {
@@ -2628,7 +2734,7 @@ let rowTimer = null;
 function onBody() {
   const d = cur(); if (!d) return;
   d.body = edText($('body')); d.updated = Date.now();
-  grow(); save(); markWrote(d);
+  grow(); save(); markWrote(d); splitSync(d);
   clearTimeout(rowTimer); rowTimer = setTimeout(renderTree, 500);
 }
 $('title').addEventListener('input', () => {
@@ -2843,7 +2949,7 @@ function toggleFold(ed, d) {
   set.has(key) ? set.delete(key) : set.add(key);
   applyFolds(ed);
   if (ed._cur?.classList.contains('fh')) { const r = document.createRange(); r.selectNodeContents(d); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-  ed.id === 'body' ? grow() : growNote();
+  (ed._grow ? ed._grow() : ed.id === 'body' ? grow() : growNote());
 }
 // 커서가 있는 줄에 'cur' → 그 줄만 기호가 보여요
 function markCur(ed) {
@@ -2851,7 +2957,7 @@ function markCur(ed) {
   const d = document.activeElement === ed && s.rangeCount && ed.contains(s.focusNode) ? (s.focusNode === ed ? ed.children[Math.min(s.focusOffset, ed.children.length - 1)] : lineOf(ed, s.focusNode)) : null;
   if (ed._cur === d) return;
   ed._cur?.classList.remove('cur'); d?.classList.add('cur'); ed._cur = d || null;
-  requestAnimationFrame(() => ed.id === 'body' ? grow() : growNote());
+  requestAnimationFrame(() => (ed._grow ? ed._grow() : ed.id === 'body' ? grow() : growNote()));
 }
 const EDS = [$('body'), $('noteBody')];
 let composing = false;
@@ -2862,7 +2968,7 @@ function wrapSel(m) {
   document.execCommand('insertText', false, t ? m + t + m : m + m);
   if (!t) for (let i = 0; i < m.length; i++) s.modify('move', 'backward', 'character');
 }
-for (const ed of EDS) {
+function wireEd(ed) {
   ed.addEventListener('compositionstart', () => composing = true);
   ed.addEventListener('compositionend', () => { composing = false; tidy(ed); ed.dispatchEvent(new Event('changed')); });
   ed.addEventListener('input', () => { if (!composing) tidy(ed); ed.dispatchEvent(new Event('changed')); });
@@ -2873,7 +2979,7 @@ for (const ed of EDS) {
   });
   ed.addEventListener('drop', e => e.preventDefault());
   ed.addEventListener('click', e => { const a = e.target.closest?.('a.lnk'); if (a && (e.ctrlKey || e.metaKey)) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); } });   // Ctrl+클릭 → 링크 열기
-  ed.addEventListener('load', e => { if (e.target.tagName === 'IMG') ed.id === 'body' ? grow() : growNote(); }, true);   // 그림이 늦게 뜨면 쪽 나눔 다시
+  ed.addEventListener('load', e => { if (e.target.tagName === 'IMG') (ed._grow ? ed._grow() : ed.id === 'body' ? grow() : growNote()); }, true);   // 그림이 늦게 뜨면 쪽 나눔 다시
   // 꾸밈(밑줄·색·정렬 등) 안에서 Enter → 앞 줄은 꼬리표를 닫고, 새 줄은 같은 꾸밈으로 다시 열어요 (워드처럼 이어서)
   ed.addEventListener('beforeinput', e => {
     if (e.inputType !== 'insertParagraph') return;
@@ -2912,6 +3018,7 @@ for (const ed of EDS) {
     }
   });
 }
+EDS.forEach(wireEd);
 $('body').addEventListener('changed', onBody);
 // 용지의 빈 곳(여백·글 아래)을 누르면 글 끝으로 커서
 for (const [pg, ed] of [['page', 'body'], ['note', 'noteBody']]) $(pg).addEventListener('mousedown', e => {
@@ -3070,7 +3177,7 @@ $('tabs').onclick = e => {
   save();
 };
 $('noteTitle').oninput = () => { const n = curNote(); n.title = $('noteTitle').value; n._rename = true; save(); $('tabs').querySelector('.on').textContent = n.title || '제목 없음'; };
-$('noteBody').addEventListener('changed', () => { const n = curNote(); if (!n) return; n.body = edText($('noteBody')); growNote(); save(); });
+$('noteBody').addEventListener('changed', () => { const n = curNote(); if (!n) return; n.body = edText($('noteBody')); growNote(); save(); splitSync(n); });
 $('noteDel').onclick = async () => {
   const w = work(), n = curNote(), k = nk();
   if (!await ask(`'${n.title || '제목 없음'}' ${k.what}을(를) 삭제할까요?`, { ok: '삭제', danger: true })) return;
@@ -3118,7 +3225,7 @@ function renderPlot() {
   // 대본을 쓸 때: 오른쪽 참고창(줄거리·메모)과 인물 이름 단추
   $('refBtn').hidden = v !== 'write' || !sc;
   $('refBtn').classList.toggle('on', !!data.ref);
-  $('ref').hidden = v !== 'write' || !sc || !data.ref;
+  $('ref').hidden = v !== 'write' || !sc || !data.ref || !!data.splitOn;
   if (!$('ref').hidden) renderRef();
   $('castBar').hidden = v !== 'write' || !sc;
   if (sc) renderCast();
@@ -3129,6 +3236,8 @@ function renderPlot() {
   if (v === 'write' || v === 'full') fitPaper();          // 참고창을 열고 닫으면 용지 크기도 다시 맞추기
   if (v === 'line' || v === 'jm') renderLine();
   if (v === 'cal') renderCal();
+  if (v === 'home') renderHome();
+  if (v === 'story') renderStory();
 }
 
 // 전체: 폴더의 모든 장면을 단계별로 이어서 한 화면에 (누르면 그 장면을 쓰기로 열기)
@@ -3382,6 +3491,168 @@ $('cal').onclick = e => {
   }
 };
 
+
+// ───────── 홈: 내가 쓰고 있는 작품들 ─────────
+const ago = t => { if (!t) return ''; const m = (Date.now() - t) / 6e4; return m < 1 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : m < 1440 * 30 ? `${Math.floor(m / 1440)}일 전` : new Date(t).toLocaleDateString('ko'); };
+const lastOf = w => Math.max(0, ...[...w.docs, ...w.scripts, ...w.cast, ...w.notes].map(x => x.updated || 0));
+function renderHome() {
+  const H = $('home'), ws = [...data.works].sort((a, b) => lastOf(b) - lastOf(a)), td = todayChars();
+  const recent = data.works.flatMap(w => [...w.docs.map(d => [w, d, '줄거리']), ...w.scripts.map(d => [w, d, '대본'])]).filter(([, d]) => d.updated).sort((a, b) => b[1].updated - a[1].updated).slice(0, 6);
+  H.innerHTML = `<div class="hm-wrap">
+    <h1 class="hm-h">내 작품<small>작품 ${data.works.length}개${td ? ` · 오늘 ${td > 0 ? '+' : ''}${fmt(td)}자` : ''}</small></h1>
+    <div class="hm-grid">${ws.map(w => {
+      const st = stagesOf(w), n = s => st.filter(x => x === s).length, chars = [...w.docs, ...w.scripts].reduce((k, d) => k + cntWith(plainOf(d.body)), 0);
+      const [bg, fg] = tagC(w.title || '?'), t = lastOf(w);
+      return `<div class="hw ${w.id === data.workId ? 'on' : ''}" data-hw="${w.id}">
+        <div class="hw-cover" style="background:${bg};color:${fg}">${esc((w.title || '?').slice(0, 1))}</div>
+        <div class="hw-body"><b>${esc(w.title || '이름 없는 폴더')}</b>
+          <div class="hw-meta">장면 ${w.docs.length} · 대본 ${w.scripts.length} · 인물 ${w.cast.length}</div>
+          <div class="hw-bar" title="발단 · 전개 · 위기 · 결말">${w.docs.length ? STAGES.map(s => n(s) ? `<i style="flex:${n(s)};background:${STAGE_C[s]}"></i>` : '').join('') : '<i style="flex:1;background:var(--line)"></i>'}</div>
+          <div class="hw-foot"><span>${fmt(chars)}자</span><span>${t ? ago(t) : ''}</span></div></div></div>`;
+    }).join('')}<button class="hw hw-new" data-hw="+"><span>+</span>새 작품</button></div>
+    ${recent.length ? `<h2 class="hm-h2">최근에 쓴 글</h2><div class="hm-recent">${recent.map(([w, d, k]) => `<button data-hr="${w.id}|${d.id}"><b>${esc(d.title || '제목 없음')}</b><span>${esc(w.title || '')} · ${k}</span><small>${ago(d.updated)}</small></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+$('home').onclick = e => {
+  const c = e.target.closest('[data-hw]');
+  if (c) { if (c.dataset.hw === '+') { $('addWork').click(); return; } const w = findWork(c.dataset.hw); if (!w) return; openDoc(w.id, w.docs[0]?.id || w.scripts[0]?.id); setView('story'); $('story').scrollTop = 0; return; }
+  const r = e.target.closest('[data-hr]'); if (r) { const [wid, did] = r.dataset.hr.split('|'); pickDoc(wid, did); }
+};
+
+// ───────── 줄거리 한 페이지: 장면을 나누지 않고 이어서 보고 쓰기 (파일은 장면마다 그대로) ─────────
+const storyEds = new Map(); let storySig = '';
+function renderStory(force) {
+  const S = $('story'), w = work();
+  if (!w) { S.innerHTML = noWork; storySig = ''; storyEds.clear(); return; }
+  const st = stagesOf(w), sig = w.id + '|' + w.docs.map((d, i) => d.id + ':' + st[i]).join(',');
+  if (!force && sig === storySig && S.querySelector('.spage')) { syncStory(); return; }
+  storySig = sig; storyEds.clear();
+  const total = w.docs.reduce((n, d) => n + cntWith(plainOf(d.body)), 0);
+  S.innerHTML = `<div class="spage ${data.pnum ? 'pnum' : ''}"><div class="sp-head"><h1>${esc(w.title || '이름 없는 폴더')}</h1>
+    <span class="sp-meta"><span id="spTotal">장면 ${w.docs.length}개 · ${fmt(total)}자</span><button class="sp-pn ${data.pnum ? 'on' : ''}" id="pnBtn" title="문단마다 옆에 번호 붙이기">¶ 단락 번호</button></span></div></div>`;
+  const P = S.firstChild;
+  w.docs.forEach((d, i) => {
+    if (i === 0 || st[i] !== st[i - 1]) P.insertAdjacentHTML('beforeend', `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>`);
+    const sec = document.createElement('section'); sec.className = 'ss' + (d.id === data.docId ? ' on' : ''); sec.dataset.id = d.id;
+    sec.innerHTML = `<div class="ss-head"><span class="ss-no">${i + 1}</span><input class="ss-title" maxlength="200" placeholder="장면 제목"><small class="ss-when"></small></div>`;
+    sec.querySelector('.ss-title').value = d.title || ''; sec.querySelector('.ss-when').textContent = whenOf(d) || '';
+    const ed = mkEd('ss-ed'); ed.style.setProperty('--ph', JSON.stringify('이 장면을 쓰세요'));
+    ed.addEventListener('changed', () => {
+      d.body = edText(ed); d.updated = Date.now(); save(); markWrote(d); splitSync(d); renderCount();
+      clearTimeout(rowTimer); rowTimer = setTimeout(() => { renderTree(); $('spTotal') && ($('spTotal').textContent = `장면 ${w.docs.length}개 · ${fmt(w.docs.reduce((n, x) => n + cntWith(plainOf(x.body)), 0))}자`); }, 500);
+    });
+    sec.appendChild(ed); P.appendChild(sec); edSet(ed, d.body); storyEds.set(d.id, ed);
+  });
+  P.insertAdjacentHTML('beforeend', `<button class="ss-add" id="ssAdd">+ 새 장면</button>`);
+}
+function syncStory() {                                  // 바깥(폰·Claude)에서 고친 장면만 다시 (지금 쓰는 칸은 건드리지 않기)
+  const w = work(); if (!w) return;
+  for (const d of w.docs) {
+    const ed = storyEds.get(d.id); if (!ed) continue;
+    if (document.activeElement !== ed && edText(ed) !== d.body) edSet(ed, d.body);
+    const sec = ed.parentNode, t = sec.querySelector('.ss-title');
+    if (document.activeElement !== t && t.value !== (d.title || '')) t.value = d.title || '';
+    sec.querySelector('.ss-when').textContent = whenOf(d) || '';
+    sec.classList.toggle('on', d.id === data.docId);
+  }
+}
+function openStory(id, how) {
+  const w = work(); if (!w) return;
+  if (data.docId !== id) openDoc(w.id, id);
+  if (data.view !== 'story') setView('story'); else { renderStory(); setCrumb(); }
+  const sec = $('story').querySelector(`.ss[data-id="${id}"]`); if (!sec) return;
+  sec.scrollIntoView({ block: 'start' }); $('story').scrollTop -= 12;
+  if (how === 'title') sec.querySelector('.ss-title').focus();
+  else if (how === 'focus') { const ed = storyEds.get(id); ed.focus(); caretSet(ed, { line: 0, col: 0 }); }
+}
+$('story').addEventListener('focusin', e => {
+  const sec = e.target.closest('.ss'); if (!sec || sec.dataset.id === data.docId) return;
+  openDoc(data.workId, sec.dataset.id);                 // 지금 쓰는 장면 = 이 장면 (글자 수·경로·목록 표시)
+  $('story').querySelectorAll('.ss.on').forEach(x => x.classList.remove('on')); sec.classList.add('on');
+});
+$('story').addEventListener('input', e => {
+  if (!e.target.classList.contains('ss-title')) return;
+  const d = work()?.docs.find(x => x.id === e.target.closest('.ss').dataset.id); if (!d) return;
+  d.title = e.target.value; d._rename = true; save(); clearTimeout(rowTimer); rowTimer = setTimeout(renderTree, 400); setCrumb();
+});
+$('story').addEventListener('keydown', e => {
+  if (e.target.classList.contains('ss-title') && e.key === 'Enter') { e.preventDefault(); const ed = storyEds.get(e.target.closest('.ss').dataset.id); ed.focus(); caretSet(ed, { line: 0, col: 0 }); }
+});
+$('story').addEventListener('click', e => {
+  if (e.target.closest('#pnBtn')) { data.pnum = !data.pnum; save(); $('story').querySelector('.spage').classList.toggle('pnum', data.pnum); $('pnBtn').classList.toggle('on', data.pnum); return; }
+  if (e.target.closest('#ssAdd')) {
+    const w = work(); freezeStages(w); const d = mkDoc(''); d.stage = stagesOf(w).at(-1) || '발단'; w.docs.push(d); save(); renderTree(); renderStory(true); openStory(d.id, 'title');
+  }
+});
+
+// ───────── 화면 분할: 오른쪽에 다른 글(대본·장면·인물·메모)을 띄워 같이 쓰기 ─────────
+let spEd = null;
+const SPK = [['docs', '줄거리 장면'], ['scripts', '대본'], ['cast', '인물'], ['notes', '메모']];
+function splitItem() { const w = work(), k = data.split?.k; return w && k && k !== 'all' ? (w[k] || []).find(x => x.id === data.split.id) || null : null; }
+function toggleSplit(on = $('split').hidden) {
+  if (on && PHONE.matches) { toast('화면 분할은 넓은 화면(컴퓨터·태블릿)에서 쓸 수 있어요'); return; }
+  $('split').hidden = !on; data.splitOn = on; document.body.classList.toggle('splitting', on);
+  if (on) {
+    const w = work();
+    if (!data.split || (data.split.k !== 'all' && !splitItem())) data.split = data.view === 'story' && w?.scripts[0] ? { k: 'scripts', id: w.scripts[0].id } : data.view === 'story' && w?.cast[0] ? { k: 'cast', id: w.cast[0].id } : { k: 'all' };
+    $('split').style.width = (data.splitW || Math.round(innerWidth * .42)) + 'px';
+    renderSplit();
+  }
+  save(); setTimeout(() => { fitPaper(); if (!$('line').hidden) renderLine(); }, 0);
+}
+function renderSplit() {
+  if ($('split').hidden) return;
+  const w = work(), it = splitItem(), k = data.split?.k || 'all';
+  $('spSel').innerHTML = !w ? '' : `<option value="all|" ${k === 'all' ? 'selected' : ''}>줄거리 전체 (읽기)</option>` + SPK.map(([key, lab]) => w[key].length ? `<optgroup label="${lab}">${w[key].map((x, i) => `<option value="${key}|${x.id}" ${it === x ? 'selected' : ''}>${key === 'docs' || key === 'scripts' ? i + 1 + '. ' : ''}${esc(x.title || '제목 없음')}</option>`).join('')}</optgroup>` : '').join('');
+  const host = $('spHost');
+  if (!it) {                                              // 줄거리 전체를 읽기만 (대본 쓸 때 옆에 두기 좋게)
+    $('spTitle').hidden = true; if (spEd) spEd.remove();
+    const st = w ? stagesOf(w) : [];
+    host.innerHTML = !w ? noWork : w.docs.map((d, i) => `${i === 0 || st[i] !== st[i - 1] ? `<div class="fstage" style="--c:${STAGE_C[st[i]]}">${st[i]}</div>` : ''}<div class="sp-read" data-sp-open="${d.id}"><h4>${i + 1}. ${esc(d.title || '제목 없음')}</h4>${d.body.trim() ? `<div class="lines">${linesHtml(d.body)}</div>` : '<div class="lines none">(비어 있어요)</div>'}</div>`).join('');
+    return;
+  }
+  $('spTitle').hidden = false;
+  if (!spEd) {
+    spEd = mkEd('sp-ed'); spEd._keep = true;
+    spEd.addEventListener('changed', () => {
+      const x = splitItem(); if (!x) return;
+      x.body = edText(spEd); x.updated = Date.now(); save();
+      if (data.split.k === 'docs' || data.split.k === 'scripts') markWrote(x);
+      otherSync(x);
+    });
+  }
+  host.innerHTML = ''; host.appendChild(spEd);
+  const sc = k === 'scripts';
+  spEd.dataset.mode = sc ? 'script' : 'md'; spEd.classList.toggle('script', sc);
+  spEd.style.setProperty('--ph', JSON.stringify(sc ? '이름 뒤에 Tab, 그다음 대사' : '여기에 쓰세요'));
+  $('spTitle').value = it.title || '';
+  edSet(spEd, it.body);
+}
+function splitSync(x) {                                   // 왼쪽에서 고친 글이 오른쪽에도 떠 있으면 같이 바꾸기
+  if ($('split').hidden) return;
+  if (data.split?.k === 'all') { if (work()?.docs.includes(x)) { clearTimeout(splitSync.t); splitSync.t = setTimeout(renderSplit, 600); } return; }
+  if (splitItem() === x && spEd && document.activeElement !== spEd && edText(spEd) !== x.body) edSet(spEd, x.body, true);
+}
+function otherSync(x) {                                   // 오른쪽에서 고친 글이 왼쪽에도 떠 있으면 같이 바꾸기
+  const se = storyEds.get(x.id); if (se && edText(se) !== x.body) edSet(se, x.body, true);
+  if (cur() === x && edText($('body')) !== x.body) { edSet($('body'), x.body, true); grow(); }
+  if (!$('notes').hidden && curNote() === x && edText($('noteBody')) !== x.body) { edSet($('noteBody'), x.body, true); growNote(); }
+}
+$('spSel').onchange = () => { const [k, id] = $('spSel').value.split('|'); data.split = { k, id }; save(); renderSplit(); $('spScroll').scrollTop = 0; };
+$('spClose').onclick = () => toggleSplit(false);
+$('spTitle').addEventListener('input', () => {
+  const x = splitItem(); if (!x) return; const w = work(), old = x.title || '';
+  if (data.split.k === 'scripts') w.docs.forEach(d => { if (d.script === old) d.script = $('spTitle').value || undefined; });
+  x.title = $('spTitle').value; x._rename = true; save(); clearTimeout(rowTimer); rowTimer = setTimeout(() => { renderTree(); renderPlot(); }, 400);
+});
+$('spHost').addEventListener('click', e => { const r = e.target.closest('[data-sp-open]'); if (r && !getSelection().toString()) openStory(r.dataset.spOpen); });
+$('spResize').onpointerdown = e => {
+  e.preventDefault(); $('spResize').setPointerCapture(e.pointerId); document.body.classList.add('resizing');
+  const mv = ev => { const wd = Math.max(320, Math.min(innerWidth - 520, innerWidth - ev.clientX)); $('split').style.width = wd + 'px'; data.splitW = wd; };
+  const up = () => { $('spResize').removeEventListener('pointermove', mv); $('spResize').removeEventListener('pointerup', up); document.body.classList.remove('resizing'); save(); fitPaper(); if (!$('line').hidden) renderLine(); };
+  $('spResize').addEventListener('pointermove', mv); $('spResize').addEventListener('pointerup', up);
+};
+
 // 플롯 안의 보는 방법들 (위쪽 '플롯' 단추 하나 안에서 바꿔 봐요)
 const PLOTV = [['board', '순서도'], ['line', '타임라인'], ['jm', '인물 여정'], ['table', '표'], ['cards', '카드']];
 const isPlot = v => PLOTV.some(p => p[0] === v);
@@ -3393,9 +3664,10 @@ function setView(v) {
   if (page(v) && !page(data.view)) data.lastView = data.view;
   data.view = v;
   if (isPlot(v)) data.plotV = v;
-  $('wrow').hidden = v !== 'write'; $('bottom').hidden = v !== 'write'; $('full').hidden = v !== 'full';
+  $('wrow').hidden = v !== 'write'; $('bottom').hidden = !(v === 'write' || v === 'story'); $('full').hidden = true;
+  $('home').hidden = v !== 'home'; $('story').hidden = v !== 'story';
   $('board').hidden = !['board', 'table', 'cards'].includes(v); $('line').hidden = !['line', 'jm'].includes(v); $('cal').hidden = v !== 'cal'; $('notes').hidden = !page(v);
-  $('ribbon').hidden = !(v === 'write' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
+  $('ribbon').hidden = !(v === 'write' || v === 'story' || page(v)); syncRibbon();          // 글꼴·단락 리본은 쓰는 화면에서만
   $('views').querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'board' ? isPlot(v) : b.dataset.v === v));
   $('plotSub').querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === v));
   sideBadges();
@@ -3429,7 +3701,7 @@ $('themeBtn').onclick = () => {
   syncTheme();
 };
 syncTheme();
-const goWrite = id => { setView('write'); openDoc(data.workId, id); focusEditor(); };
+const goWrite = id => { if (work()?.docs.some(x => x.id === id)) { openStory(id, 'focus'); return; } setView('write'); openDoc(data.workId, id); focusEditor(); };
 const noWork = '<p class="hint">왼쪽에서 폴더를 골라 주세요.</p>';
 
 function renderBoard() {
@@ -3469,7 +3741,7 @@ $('board').onclick = e => {
     const k = STAGES.indexOf(s); let at = 0;
     w.docs.forEach((x, i) => { if (STAGES.indexOf(x.stage) <= k) at = i + 1; });
     const d = mkDoc(''); d.stage = s; w.docs.splice(at, 0, d);
-    goWrite(d.id); $('title').focus(); return;
+    openStory(d.id, 'title'); return;
   }
   const c = e.target.closest('.card'); if (c) { goWrite(c.dataset.d); return; }
   const o = e.target.closest('[data-open]'); if (o && !getSelection().toString()) goWrite(o.dataset.open);
@@ -3827,7 +4099,7 @@ $('body').addEventListener('input', () => {             // 타자기처럼: 쓰�
 // ── 자동 바꾸기: '...' → '…' 처럼 정해 둔 글자를 치면 바로 바꿔요 (설정에서 고치기)
 const SUBS0 = [['...', '…'], ['->', '→'], ['<-', '←'], ['=>', '⇒']];
 const subsOf = () => Array.isArray(data.subs) ? data.subs : SUBS0;
-for (const ed of EDS) ed.addEventListener('input', e => {
+const subsIn = ed => ed.addEventListener('input', e => {
   if (composing || data.subsOn === false || e.inputType !== 'insertText') return;
   const p = caretGet(ed), d = p && ed.children[p.line]; if (!d) return;
   const before = d.textContent.replace(/ /g, ' ').slice(0, p.col);
@@ -3835,6 +4107,15 @@ for (const ed of EDS) ed.addEventListener('input', e => {
   const s = getSelection(); for (let i = 0; i < hit[0].length; i++) s.modify('extend', 'backward', 'character');
   if (s.toString() === hit[0]) document.execCommand('insertText', false, hit[1]); else s.collapseToEnd();
 });
+EDS.forEach(subsIn);
+function mkEd(cls, mode = 'md') {                          // 줄거리 한 페이지·화면 분할에서 쓰는 편집기 (글방 편집기와 똑같이 움직여요)
+  for (let i = EDS.length - 1; i >= 2; i--) if (!EDS[i].isConnected && !EDS[i]._keep) EDS.splice(i, 1);
+  const ed = document.createElement('div');
+  ed.className = 'body ed lines ' + cls; ed.contentEditable = 'true'; ed.lang = 'ko'; ed.spellcheck = !!data.spell; ed.dataset.mode = mode;
+  ed._grow = () => {};
+  wireEd(ed); subsIn(ed); EDS.push(ed);
+  return ed;
+}
 // ── 설정: 오늘 목표 · 자동 바꾸기 · 맞춤법 밑줄 · 단축키
 const KEYS_HELP = [['Ctrl+K', '전체 검색'], ['Ctrl+F', '이 글에서 찾기 · 바꾸기'], ['Ctrl+B / I / U', '굵게 / 기울임 / 밑줄'], ['Ctrl+Shift+X', '취소선'],
   ['Ctrl+Z / Ctrl+Y', '되돌리기 / 다시 하기'], ['Alt+← / Alt+→', '앞서 보던 글 / 다음 글'], ['Ctrl+Alt+B', '왼쪽 목록 열고 닫기'], ['Ctrl+\\', '오른쪽 보기 열고 닫기'],
@@ -3878,7 +4159,7 @@ $('rail').addEventListener('click', e => {
   if (e.target.closest('#toolsHead')) { setShut('tools', !isShut('tools')); $('toolsNav').classList.toggle('shut', isShut('tools')); return; }
   const b = e.target.closest('[data-tool]'); if (!b) return;
   e.stopPropagation();
-  ({ search: searchAll, memo: () => quickMemo(), timer: () => timerPop(), focus: () => focusMode(), trash: trashView, settings: () => settingsView() })[b.dataset.tool]?.();
+  ({ search: searchAll, memo: () => quickMemo(), timer: () => timerPop(), focus: () => focusMode(), trash: trashView, settings: () => settingsView(), split: () => toggleSplit() })[b.dataset.tool]?.();
 });
 $('toolPop').onclick = e => {
   e.stopPropagation();
@@ -3916,6 +4197,7 @@ document.addEventListener('keydown', e => {
   const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (ctrl && !e.altKey && (k === 'k' || (e.shiftKey && k === 'f'))) { e.preventDefault(); searchAll(); return; }
   if (ctrl && e.altKey && k === 'b') { e.preventDefault(); $('sideBtn').click(); return; }
+  if (ctrl && e.shiftKey && (e.key === '|' || e.key === '\\' || e.code === 'Backslash')) { e.preventDefault(); toggleSplit(); return; }
   if (ctrl && !e.shiftKey && e.key === '\\') { e.preventDefault(); $('refBtn').click(); return; }
   if (ctrl && e.shiftKey && k === 'x' && e.target.closest?.('.ed')) { e.preventDefault(); rbTrack(); RB.strike(); return; }
   if (ctrl && e.shiftKey && e.key === 'Enter') { e.preventDefault(); focusMode(); return; }
@@ -4027,7 +4309,7 @@ function syncRibbon() {
   $('rbLh').innerHTML = [...new Set([...RB_LH, o.lh])].sort((a, b) => a - b).map(v => opt(v, '줄 ' + v + '%', v === o.lh)).join('');
   $('rbGap').innerHTML = PGAPS.map(([v, l]) => opt(v, '문단 ' + l, v === o.pgap)).join('');
   rbq('[data-cmd="first"]').classList.toggle('on', o.indent);
-  const ed = data.view === 'write' ? $('body') : $('noteBody');
+  const ed = findEd();
   $('ribbon').classList.toggle('script', ed.dataset.mode === 'script'); $('rbPops').classList.toggle('script', ed.dataset.mode === 'script');
   syncRibbonLine();
 }
@@ -4209,7 +4491,7 @@ function linkPop(btn) {
 }
 // 찾기: 보이는 글에서 찾아 차례로 골라 주기 (숨긴 기호·꼬리표는 건너뛰어요)
 let findHits = [], findAt = -1;
-function findEd() { return data.view === 'write' ? $('body') : $('noteBody'); }
+function findEd() { return data.view === 'write' ? $('body') : data.view === 'story' ? (storyEds.get(data.docId) || $('body')) : $('noteBody'); }
 function findRun(q) {
   const ed = findEd(); findHits = [];
   if (!q) return;
@@ -4435,8 +4717,8 @@ function renderAll() {
   if (!listOf(w, data.docId)) data.docId = w?.docs[0]?.id || null;
   setPane(data.pane);
   openDoc(data.workId, data.docId);
-  syncRail(); syncPlotSub();
-  setView('full');                                      // 열면 늘 전체 화면부터 (쓰기는 장면 옆 (쓰기)로)
+  syncRail(); syncPlotSub(); if (data.splitOn && !PHONE.matches) toggleSplit(true);
+  setView('home');                                      // 열면 늘 홈(작품 목록)부터. 예전: 전체 늘 전체 화면부터 (쓰기는 장면 옆 (쓰기)로)
 }
 // index.html을 그냥 더블클릭해서 열면(글방 프로그램 없이) 저장할 곳이 없어요.
 // 예전 버전이 이 브라우저 안에 남긴 글이 있으면 백업 파일로 꺼낼 수 있게 해 줘요.
