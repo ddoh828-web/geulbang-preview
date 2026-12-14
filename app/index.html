@@ -1190,7 +1190,7 @@
   .side-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px 12px 16px; }
   .side-head .logo { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #2b2b2b; color: #fff; display: flex; align-items: center; justify-content: center; font: 700 16px var(--sans); }
   .side-head b { font: 700 16px var(--sans); white-space: nowrap; }
-  .side-col { position: absolute; right: -14px; top: 18px; z-index: 5; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgba(15,15,15,.1);
+  .side-col { position: absolute; right: -14px; top: 50%; margin-top: -14px; z-index: 5; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgba(15,15,15,.1);
               display: flex; align-items: center; justify-content: center; color: var(--muted); }
   .side-col:hover { color: var(--ink); }
   .side-col svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
@@ -1681,7 +1681,7 @@ body.slim .side-end { flex: none !important; margin-top: auto !important; }
     <button data-cmd="undo" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button>
     <button data-cmd="redo" title="다시 하기 (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
     <span class="rsep"></span>
-    <select id="rbFont" title="글꼴 (문서 전체)"></select>
+    <select id="rbFont" title="고른 글자의 글꼴 (먼저 글을 고르세요)"></select>
     <span class="rsize" title="고른 글자의 크기 pt (먼저 글을 고르세요)"><input id="rbSize" type="number" min="6" max="30" step="0.5"><span class="spin"><button data-cmd="grow" title="크게">▴</button><button data-cmd="shrink" title="작게">▾</button></span></span>
     <span class="rsep"></span>
     <button data-cmd="bold" title="굵게 (Ctrl+B)"><svg viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z"/></svg></button>
@@ -1898,7 +1898,7 @@ function segsOf(s, st = {}) {
     else if (lt != null) out.push(...segsOf(lt, { ...st, u: true, color: '#0563c1', link: lu }));
     else if (tg != null) {                                // 밑줄·형광펜·첨자·글자색
       const y = tagStyle(at);
-      out.push(...segsOf(ct, { ...st, ...(tg === 'u' ? { u: true } : tg === 'mark' ? { bg: y.bg || MARK0 } : tg === 'sup' ? { sup: true, sub: false } : tg === 'sub' ? { sub: true, sup: false } : tg === 'font' ? (y.sz ? { sz: y.sz } : {}) : y.color ? { color: y.color } : {}) }));
+      out.push(...segsOf(ct, { ...st, ...(tg === 'u' ? { u: true } : tg === 'mark' ? { bg: y.bg || MARK0 } : tg === 'sup' ? { sup: true, sub: false } : tg === 'sub' ? { sub: true, sup: false } : tg === 'font' ? (y.sz ? { sz: y.sz } : {}) : tg === 'bdi' ? (y.ff ? { ff: y.ff } : {}) : y.color ? { color: y.color } : {}) }));
     }
     return m;                                             // 짝 없는 꼬리표는 버려요
   });
@@ -1923,7 +1923,7 @@ function makeDocx(docs, o) {
   const tw = mm => Math.round(mm * 56.6929);
   const run = t => t ? `<w:r><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>` : '';
   // 글자 모양 (워드가 정한 순서대로: 굵게, 기울임, 취소선, 색, 크기, 밑줄, 배경, 첨자)
-  const runs = (segs, f = {}) => segs.map(s => s.t ? `<w:r><w:rPr>${s.b || f.b ? '<w:b/>' : ''}${s.i || f.i ? '<w:i/><w:iCs/>' : ''}${s.s ? '<w:strike/>' : ''}${s.color ? `<w:color w:val="${hex6(s.color)}"/>` : ''}${(z => z ? `<w:sz w:val="${z}"/><w:szCs w:val="${z}"/>` : '')(s.sz ? Math.round((f.sz || o.size * 2) * s.sz / o.size) : f.sz)}${s.u ? '<w:u w:val="single"/>' : ''}${s.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex6(s.bg)}"/>` : ''}${s.sup ? '<w:vertAlign w:val="superscript"/>' : s.sub ? '<w:vertAlign w:val="subscript"/>' : ''}</w:rPr><w:t xml:space="preserve">${xesc(s.t)}</w:t></w:r>` : '').join('');
+  const runs = (segs, f = {}) => segs.map(s => s.t ? `<w:r><w:rPr>${s.ff ? `<w:rFonts w:ascii="${xesc(s.ff)}" w:hAnsi="${xesc(s.ff)}" w:eastAsia="${xesc(s.ff)}" w:cs="${xesc(s.ff)}"/>` : ''}${s.b || f.b ? '<w:b/>' : ''}${s.i || f.i ? '<w:i/><w:iCs/>' : ''}${s.s ? '<w:strike/>' : ''}${s.color ? `<w:color w:val="${hex6(s.color)}"/>` : ''}${(z => z ? `<w:sz w:val="${z}"/><w:szCs w:val="${z}"/>` : '')(s.sz ? Math.round((f.sz || o.size * 2) * s.sz / o.size) : f.sz)}${s.u ? '<w:u w:val="single"/>' : ''}${s.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex6(s.bg)}"/>` : ''}${s.sup ? '<w:vertAlign w:val="superscript"/>' : s.sub ? '<w:vertAlign w:val="subscript"/>' : ''}</w:rPr><w:t xml:space="preserve">${xesc(s.t)}</w:t></w:r>` : '').join('');
   const pb = p => p.brk ? '<w:pageBreakBefore/>' : '';
   const no1 = 'firstLine="0" w:firstLineChars="0"/>';             // '<w:ind w:' 뒤에 붙여 첫 줄 들여쓰기 없애기
   const c = Math.round(o.size * 20);                               // 한 글자 너비(twip)
@@ -1973,7 +1973,7 @@ function printHtml(docs, name, o) {
   const inner = segs => segs.map(s => {
     let h = esc(s.t); if (s.b) h = `<b>${h}</b>`; if (s.i) h = `<i>${h}</i>`; if (s.s) h = `<s>${h}</s>`; if (s.u) h = `<u>${h}</u>`;
     if (s.sup) h = `<sup>${h}</sup>`; if (s.sub) h = `<sub>${h}</sub>`;
-    if (s.sz) h = `<span style="font-size:${+(s.sz / o.size).toFixed(3)}em">${h}</span>`;
+    if (s.sz) h = `<span style="font-size:${+(s.sz / o.size).toFixed(3)}em">${h}</span>`; if (s.ff) h = `<span style="${esc(ffCss(s.ff))}">${h}</span>`;
     if (s.color) h = `<span style="color:${s.color}">${h}</span>`; if (s.link) h = `<a href="${esc(s.link)}" style="color:inherit">${h}</a>`; if (s.bg) h = `<mark style="background:${s.bg};color:inherit">${h}</mark>`; return h;
   }).join('');
   const al = p => p.al ? `;text-align:${p.al}` : '';
@@ -2029,17 +2029,18 @@ function makeHwpx(docs, title, o) {
   const hd = Math.min(15, o.mt / 2), ft = Math.min(15, o.mb / 2);  // 머리말·꼬리말 칸
   const NS = 'xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/"';
   const langs = ['HANGUL', 'LATIN', 'HANJA', 'JAPANESE', 'OTHER', 'SYMBOL', 'USER'];
-  const fontfaces = langs.map(l => `<hh:fontface lang="${l}" fontCnt="1"><hh:font id="0" face="${xesc(o.font)}" type="TTF" isEmbedded="0"/></hh:fontface>`).join('');
+  const faces = [o.font], faceId = f => { let i = faces.indexOf(f || o.font); if (i < 0) { i = faces.length; faces.push(f); } return i; };   // 고른 글자에 쓴 글꼴도 차례로
+  const fontfaces = () => langs.map(l => `<hh:fontface lang="${l}" fontCnt="${faces.length}">${faces.map((f, i) => `<hh:font id="${i}" face="${xesc(f)}" type="TTF" isEmbedded="0"/>`).join('')}</hh:fontface>`).join('');
   const seven = (tag, v) => `<hh:${tag} hangul="${v}" latin="${v}" hanja="${v}" japanese="${v}" other="${v}" symbol="${v}" user="${v}"/>`;
-  const charPr = (id, x) => `<hh:charPr id="${id}" height="${x.h}" textColor="${x.color ? '#' + hex6(x.color) : '#000000'}" shadeColor="${x.bg ? '#' + hex6(x.bg) : 'none'}" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2">${seven('fontRef', 0)}${seven('ratio', 100)}${seven('spacing', 0)}${seven('relSz', 100)}${seven('offset', 0)}${x.i ? '<hh:italic/>' : ''}${x.b ? '<hh:bold/>' : ''}<hh:underline type="${x.u ? 'BOTTOM' : 'NONE'}" shape="SOLID" color="#000000"/><hh:strikeout shape="${x.s ? 'SOLID' : 'NONE'}" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="10" offsetY="10"/>${x.sup ? '<hh:supscript/>' : x.sub ? '<hh:subscript/>' : ''}</hh:charPr>`;
+  const charPr = (id, x) => `<hh:charPr id="${id}" height="${x.h}" textColor="${x.color ? '#' + hex6(x.color) : '#000000'}" shadeColor="${x.bg ? '#' + hex6(x.bg) : 'none'}" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2">${seven('fontRef', x.f || 0)}${seven('ratio', 100)}${seven('spacing', 0)}${seven('relSz', 100)}${seven('offset', 0)}${x.i ? '<hh:italic/>' : ''}${x.b ? '<hh:bold/>' : ''}<hh:underline type="${x.u ? 'BOTTOM' : 'NONE'}" shape="SOLID" color="#000000"/><hh:strikeout shape="${x.s ? 'SOLID' : 'NONE'}" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="10" offsetY="10"/>${x.sup ? '<hh:supscript/>' : x.sub ? '<hh:subscript/>' : ''}</hh:charPr>`;
   // 글자 모양은 쓰이는 것만 번호를 붙여 만들어요 (0 보통, 1 장 제목, 2 기울임, 3 굵게, 4 굵게+기울임, 5·6 큰 제목, 7~ 밑줄·색 등)
   const cps = [], cpMap = new Map();
-  const cp = x => { const k = JSON.stringify([x.h, !!x.b, !!x.i, !!x.u, !!x.s, x.color || '', x.bg || '', !!x.sup, !!x.sub]); let id = cpMap.get(k); if (id == null) { id = cps.length; cpMap.set(k, id); cps.push(charPr(id, x)); } return id; };
+  const cp = x => { const k = JSON.stringify([x.f || 0, x.h, !!x.b, !!x.i, !!x.u, !!x.s, x.color || '', x.bg || '', !!x.sup, !!x.sub]); let id = cpMap.get(k); if (id == null) { id = cps.length; cpMap.set(k, id); cps.push(charPr(id, x)); } return id; };
   const BASE = [{ h: C1 }, { h: Math.round(o.size * 160), b: 1 }, { h: C1, i: 1 }, { h: C1, b: 1 }, { h: C1, b: 1, i: 1 }, { h: Math.round(o.size * 145), b: 1 }, { h: Math.round(o.size * 120), b: 1 }];
   BASE.forEach(cp);
   const border = id => `<hh:borderFill id="${id}" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>`;
   const paraPr = (id, after, intent = 0, align = 'JUSTIFY', left = 0, tab = 0) => `<hh:paraPr id="${id}" tabPrIDRef="${tab}" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="${align}" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hh:margin><hc:intent value="${intent}" unit="HWPUNIT"/><hc:left value="${left}" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="${after}" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="${Math.round(o.lh)}" unit="HWPUNIT"/><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>`;
-  const header = () => `${XML}<hh:head ${NS} version="1.4" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList><hh:fontfaces itemCnt="7">${fontfaces}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1)}${border(2)}</hh:borderFills><hh:charProperties itemCnt="${cps.length}">${cps.join('')}</hh:charProperties><hh:tabProperties itemCnt="2"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/><hh:tabPr id="1" autoTabLeft="1" autoTabRight="0"/></hh:tabProperties><hh:paraProperties itemCnt="${MDP + 8}">${paraPr(0, GAP, o.indent ? C1 : 0)}${paraPr(1, Math.round(o.size * 120), 0, 'LEFT')}${paraPr(2, GAP)}${nws.map((n, i) => paraPr(3 + i * 2, 0, -X(n), 'JUSTIFY', 0, 1) + paraPr(4 + i * 2, 0, 0, 'JUSTIFY', X(n))).join('')}${paraPr(MDP, Math.round(o.size * 40), 0, 'LEFT')}${[0, 1, 2].map(lv => paraPr(MDP + 1 + lv, 0, -Math.round(C1 * 1.3), 'JUSTIFY', Math.round(C1 * 1.3 * lv), 1)).join('')}${paraPr(MDP + 4, 0, 0, 'JUSTIFY', C1 * 2)}${['LEFT', 'CENTER', 'RIGHT'].map((a, j) => paraPr(MDP + 5 + j, GAP, 0, a)).join('')}</hh:paraProperties><hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption><hh:trackchageConfig flags="56"/></hh:head>`;
+  const header = () => `${XML}<hh:head ${NS} version="1.4" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList><hh:fontfaces itemCnt="7">${fontfaces()}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1)}${border(2)}</hh:borderFills><hh:charProperties itemCnt="${cps.length}">${cps.join('')}</hh:charProperties><hh:tabProperties itemCnt="2"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/><hh:tabPr id="1" autoTabLeft="1" autoTabRight="0"/></hh:tabProperties><hh:paraProperties itemCnt="${MDP + 8}">${paraPr(0, GAP, o.indent ? C1 : 0)}${paraPr(1, Math.round(o.size * 120), 0, 'LEFT')}${paraPr(2, GAP)}${nws.map((n, i) => paraPr(3 + i * 2, 0, -X(n), 'JUSTIFY', 0, 1) + paraPr(4 + i * 2, 0, 0, 'JUSTIFY', X(n))).join('')}${paraPr(MDP, Math.round(o.size * 40), 0, 'LEFT')}${[0, 1, 2].map(lv => paraPr(MDP + 1 + lv, 0, -Math.round(C1 * 1.3), 'JUSTIFY', Math.round(C1 * 1.3 * lv), 1)).join('')}${paraPr(MDP + 4, 0, 0, 'JUSTIFY', C1 * 2)}${['LEFT', 'CENTER', 'RIGHT'].map((a, j) => paraPr(MDP + 5 + j, GAP, 0, a)).join('')}</hh:paraProperties><hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption><hh:trackchageConfig flags="56"/></hh:head>`;
   const pbf = t => `<hp:pageBorderFill type="${t}" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill>`;
   const secPr = `<hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" tabStopVal="4000" tabStopUnit="HWPUNIT" outlineShapeIDRef="0" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0"><hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/><hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/><hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/><hp:lineNumberShape restartType="0" countBy="0" distance="0" startNumber="0"/><hp:pagePr landscape="WIDELY" width="${hu(pw)}" height="${hu(ph)}" gutterType="LEFT_ONLY"><hp:margin header="${hu(hd)}" footer="${hu(ft)}" gutter="0" left="${hu(o.ml)}" right="${hu(o.mr)}" top="${hu(o.mt - hd)}" bottom="${hu(o.mb - ft)}"/></hp:pagePr><hp:footNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="EACH_COLUMN" beneathText="0"/></hp:footNotePr><hp:endNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="14692344" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="0" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="END_OF_DOCUMENT" beneathText="0"/></hp:endNotePr>${pbf('BOTH')}${pbf('EVEN')}${pbf('ODD')}</hp:secPr>`;
   let pid = 0, paras = '';
@@ -2048,7 +2049,7 @@ function makeHwpx(docs, title, o) {
   const pnum = o.pnum === 'none' ? '' : `<hp:ctrl><hp:pageNum pos="${o.pnum === 'right' ? 'BOTTOM_RIGHT' : 'BOTTOM_CENTER'}" formatType="DIGIT" sideChar=""/></hp:ctrl>`;
   const first = `<hp:run charPrIDRef="0">${secPr}<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl>${pnum}</hp:run>`;
   // 글자 조각 → 글자 모양 번호 (0 보통, 2 기울임, 3 굵게, 4 굵게+기울임, 5·6 큰 제목)
-  const runs = (segs, base = 0) => segs.filter(s => s.t).map(s => { const B = BASE[base]; return run(s.t, cp({ h: s.sz ? Math.round(B.h * s.sz / o.size) : B.h, b: B.b || (base < 5 && s.b), i: B.i || s.i, u: s.u, s: s.s, color: s.color, bg: s.bg, sup: s.sup, sub: s.sub })); }).join('') || run('');
+  const runs = (segs, base = 0) => segs.filter(s => s.t).map(s => { const B = BASE[base]; return run(s.t, cp({ f: s.ff ? faceId(s.ff) : 0, h: s.sz ? Math.round(B.h * s.sz / o.size) : B.h, b: B.b || (base < 5 && s.b), i: B.i || s.i, u: s.u, s: s.s, color: s.color, bg: s.bg, sup: s.sup, sub: s.sub })); }).join('') || run('');
   ps.forEach((x, i) => {
     const k = nws.indexOf(x.nw), brk = x.brk ? 1 : 0, head = i ? '' : first;
     if (x.title) { paras += p(head + run(x.text, 1), { pr: 1, brk }); return; }
@@ -2084,7 +2085,7 @@ function makeEpub(docs, title, o) {
   const id = 'urn:uuid:' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
   const seg = s => { let t = xesc(s.t); if (s.b) t = `<b>${t}</b>`; if (s.i) t = `<i>${t}</i>`; if (s.s) t = `<s>${t}</s>`; if (s.u) t = `<u>${t}</u>`;
     if (s.sup) t = `<sup>${t}</sup>`; if (s.sub) t = `<sub>${t}</sub>`;
-    const st = (s.color ? `color:${xesc(s.color)};` : '') + (s.bg ? `background:${xesc(s.bg)};` : '') + (s.sz ? `font-size:${+(s.sz / o.size).toFixed(3)}em;` : ''); return st ? `<span style="${st}">${t}</span>` : t; };
+    const st = (s.color ? `color:${xesc(s.color)};` : '') + (s.bg ? `background:${xesc(s.bg)};` : '') + (s.sz ? `font-size:${+(s.sz / o.size).toFixed(3)}em;` : '') + (s.ff ? xesc(ffCss(s.ff)) + ';' : ''); return st ? `<span style="${st}">${t}</span>` : t; };
   const line = p => {
     const al = p.al ? ` style="text-align:${p.al}"` : '', inner = p.segs.map(seg).join('');
     switch (p.kind) {
@@ -3315,7 +3316,7 @@ const mk = s => s ? `<span class="mk">${escT(s)}</span>` : '';
 //   <u>밑줄</u>  <span style="color:#c0392b">글자색</span>  <mark style="background:#fff3a3">형광펜</mark>  <sup>위</sup>  <sub>아래</sub>
 //   한 줄 전체 정렬: <p align="center">…</p>  (left / center / right, 없으면 양쪽 맞춤)
 // 화면에서는 꼬리표를 늘 숨기고(.ht) 꾸밈만 보여 줘요. 짝이 안 맞는 꼬리표도 숨기기만 해요.
-const INL = /\\([\\*~`#|>+-])|\*\*(?=\S)(.+?)(?<=\S)\*\*|\*(?=[^\s*])(.+?)(?<=[^\s*])\*|~~(?=\S)(.+?)(?<=\S)~~|`([^`]+)`|<(u|mark|sup|sub|span|font)((?: style="[^"<>]*")?)>(.*?)<\/\6>|\[([^\]\n]+)\]\(((?:https?:|mailto:)[^()\s]+)\)|<\/?(?:u|mark|sup|sub|span|font|p)(?: [^<>]*)?>/g;
+const INL = /\\([\\*~`#|>+-])|\*\*(?=\S)(.+?)(?<=\S)\*\*|\*(?=[^\s*])(.+?)(?<=[^\s*])\*|~~(?=\S)(.+?)(?<=\S)~~|`([^`]+)`|<(u|mark|sup|sub|span|font|bdi)((?: style="[^"<>]*")?)>(.*?)<\/\6>|\[([^\]\n]+)\]\(((?:https?:|mailto:)[^()\s]+)\)|<\/?(?:u|mark|sup|sub|span|font|bdi|p)(?: [^<>]*)?>/g;
 const RE_AL = /^(.*?)<p align="(left|center|right)">(.*)<\/p>(.*)$/;
 const RE_IMG = /^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;           // 그림 한 줄: ![이름](../그림/파일.png)
 const escA = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3328,7 +3329,9 @@ function imgSrc(src) {                                   // 원고 파일(원고
 }
 const ht = s => `<span class="mk ht">${escT(s)}</span>`;
 const MARK0 = '#fff3a3';                                 // 형광펜 기본색
-const tagStyle = a => ({ color: (/(?:^|[";\s])color:\s*(#[0-9a-f]{3,8})/i.exec(a || '') || [])[1], bg: (/background(?:-color)?:\s*(#[0-9a-f]{3,8})/i.exec(a || '') || [])[1], sz: +((/font-size:\s*([\d.]+)pt/i.exec(a || '') || [])[1] || 0) || 0 });
+const tagStyle = a => ({ color: (/(?:^|[";\s])color:\s*(#[0-9a-f]{3,8})/i.exec(a || '') || [])[1], bg: (/background(?:-color)?:\s*(#[0-9a-f]{3,8})/i.exec(a || '') || [])[1], sz: +((/font-size:\s*([\d.]+)pt/i.exec(a || '') || [])[1] || 0) || 0, ff: ((/font-family:\s*'?([^;'"]+)/i.exec(a || '') || [])[1] || '').trim() });
+// 고른 글자만 글꼴 바꾸기: 파일에는 <bdi style="font-family:'나눔명조'">…</bdi> (bdi는 다른 프로그램에서도 모양이 바뀌지 않는 꼬리표)
+const ffCss = f => `font-family:'${f.replace(/['"<>;]/g, '')}', ${/돋움|고딕|Sans|Pretendard/.test(f) ? "'Malgun Gothic', var(--sans)" : "'Batang', var(--serif)"}`;
 // 고른 글자만 크기 바꾸기: 파일에는 <font style="font-size:14pt">…</font>, 화면에서는 문서 기본 크기에 견준 비율로 (쪽이 줄어들어도 함께 줄어요)
 const szCss = pt => `font-size:calc(1em * ${pt} / var(--fsn, 10))`;
 function inl(s) {                                        // 굵게·기울임 등 (기호는 .mk로 감싸 두기)
@@ -3338,8 +3341,8 @@ function inl(s) {                                        // 굵게·기울임 �
     if (lt != null) out += mk('[') + `<a class="lnk" href="${escA(lu)}" title="Ctrl+클릭으로 열기 · ${escA(lu)}">${inl(lt)}</a>` + mk(`](${lu})`);
     else if (tg != null) {
       const y = tagStyle(at), op = m.slice(0, m.indexOf('>') + 1);
-      const el = tg === 'mark' ? `<mark style="background:${y.bg || MARK0}">` : tg === 'span' ? (y.color ? `<span style="color:${y.color}">` : '<span>') : tg === 'font' ? `<span class="fsz" data-pt="${y.sz}"${y.sz ? ` style="${szCss(y.sz)}"` : ''}>` : `<${tg}>`;
-      out += ht(op) + el + inl(ct) + `</${tg === 'font' ? 'span' : tg}>` + ht(`</${tg}>`);
+      const el = tg === 'mark' ? `<mark style="background:${y.bg || MARK0}">` : tg === 'span' ? (y.color ? `<span style="color:${y.color}">` : '<span>') : tg === 'font' ? `<span class="fsz" data-pt="${y.sz}"${y.sz ? ` style="${szCss(y.sz)}"` : ''}>` : tg === 'bdi' ? `<span class="ffm" data-ff="${escA(y.ff)}"${y.ff ? ` style="${escA(ffCss(y.ff))}"` : ''}>` : `<${tg}>`;
+      out += ht(op) + el + inl(ct) + `</${tg === 'font' || tg === 'bdi' ? 'span' : tg}>` + ht(`</${tg}>`);
     } else out += e != null ? mk('\\') + escT(e) : b != null ? mk('**') + `<b>${inl(b)}</b>` + mk('**') : i != null ? mk('*') + `<i>${inl(i)}</i>` + mk('*')
       : st != null ? mk('~~') + `<s>${inl(st)}</s>` + mk('~~') : code != null ? mk('`') + `<code>${escT(code)}</code>` + mk('`') : ht(m);
     return m;
@@ -3384,7 +3387,7 @@ function lineRender(l, mode) {
   if (l && HT_ANY.test(l) && !plainLine(l).trim()) r.html += '<br class="z">';   // 꼬리표만 있는 줄도 한 줄 높이로 (커서가 들어갈 자리)
   return r;
 }
-const HT_ANY = /<\/?(?:u|mark|sup|sub|span|font|p)\b/;
+const HT_ANY = /<\/?(?:u|mark|sup|sub|span|font|bdi|p)\b/;
 const linesHtml = (text, mode = 'md') => text.split('\n').map(l => { const r = lineRender(l, mode); return `<div${r.cls ? ` class="${r.cls}"` : ''}${r.style ? ` style="${r.style}"` : ''}>${r.html}</div>`; }).join('');
 // 기호를 뺀 순수한 글 (글자 수·요약·내보내기 텍스트용)
 const plainInl = s => s.replace(INL, (m, e, b, i, st, code, tg, at, ct, lt) => e ?? (b != null ? plainInl(b) : i != null ? plainInl(i) : st != null ? plainInl(st) : code != null ? code : tg != null ? plainInl(ct) : lt != null ? plainInl(lt) : ''));
@@ -4986,7 +4989,8 @@ function syncRibbonLine() {                              // 커서가 있는 줄
   // 커서 자리의 글자 꾸밈 (밑줄·첨자)
   const s = getSelection(), n = s.rangeCount && rbSel?.ed.contains(s.anchorNode) ? s.anchorNode : null, el = n && (n.nodeType === 1 ? n : n.parentElement);
   for (const [cmd, tag] of [['under', 'U'], ['sup', 'SUP'], ['sub', 'SUB']]) rbq(`[data-cmd="${cmd}"]`).classList.toggle('on', !!el?.closest(tag));
-  if (document.activeElement !== $('rbSize')) $('rbSize').value = +el?.closest('.fsz')?.dataset.pt || fixOpt(data.opt).size;   // 커서 자리의 글자 크기
+  if (document.activeElement !== $('rbSize')) $('rbSize').value = +el?.closest('.fsz')?.dataset.pt || fixOpt(data.opt).size;   // 커서 자리의 글자 크기·글꼴
+  if (document.activeElement !== $('rbFont')) { const f = el?.closest('.ffm')?.dataset.ff || fixOpt(data.opt).font; if (![...$('rbFont').options].some(x => x.value === f)) $('rbFont').add(new Option(f, f)); $('rbFont').value = f; }
 }
 function syncRibbon() {
   if (!data || $('ribbon').hidden) return;
@@ -5037,7 +5041,7 @@ function inlineOp(m) {                                   // 굵게·기울임·�
   else wrapSel(m);
 }
 // ── HTML 꼬리표 꾸밈 (밑줄·글자색·형광펜·첨자): 줄의 원래 글(꼬리표 포함)에서 고른 자리를 찾아 줄 전체를 바꿔 넣어요 (Ctrl+Z 됨)
-const TAG = /<(\/?)(u|mark|sup|sub|span|font|p)((?: (?:style|align)="[^"<>]*")?)>/g;
+const TAG = /<(\/?)(u|mark|sup|sub|span|font|bdi|p)((?: (?:style|align)="[^"<>]*")?)>/g;
 function openTags(s) {                                   // s 끝에서 아직 열려 있는 꼬리표들 (바깥 → 안쪽)
   const st = [];
   for (const m of s.matchAll(TAG)) {
@@ -5079,7 +5083,7 @@ function selSet(ed, i, a, b) {                           // i번째 줄의 a~b �
   caretSet(ed, { line: i, col: b }); const f = [s.focusNode, s.focusOffset];
   caretSet(ed, { line: i, col: a }); if (a !== b) s.setBaseAndExtent(s.anchorNode, s.anchorOffset, f[0], f[1]);
 }
-const EMPTY_PAIR = /<(u|mark|sup|sub|span|font)(?: style="[^"<>]*")?><\/\1>/g;
+const EMPTY_PAIR = /<(u|mark|sup|sub|span|font|bdi)(?: style="[^"<>]*")?><\/\1>/g;
 // k = 꼬리표 이름, want = 새로 씌울 여는 꼬리표 (null = 이 꾸밈 빼기, undefined = 켜고 끄기)
 function tagOp(k, want) {
   const c = selCols();
@@ -5124,35 +5128,67 @@ function lineBounds(src, sc) {                           // 꾸밀 수 있는 �
   return [lo, Math.max(lo, hi)];
 }
 function wrapTag(src, a, b, k, want) {                   // src의 a~b 글자를 꼬리표 k로 (want = 여는 꼬리표, null = 빼기)
-  const kind = new RegExp(`^<\\/?${k}[ >]`), close = `</${k}>`;
-  const pre = src.slice(0, a), post = src.slice(b), inA = openOf(pre, k), inB = openOf(src.slice(0, b), k);
-  const mid = src.slice(a, b).replace(TAG, x => kind.test(x) ? '' : x);
-  let L = (pre + (inA ? close : '')).replace(EMPTY_PAIR, ''), R = ((inB || '') + post).replace(EMPTY_PAIR, ''), op = want || '', cl = want ? close : '';
-  if (want && L.endsWith(close) && openOf(L.slice(0, -close.length), k) === want) { L = L.slice(0, -close.length); op = ''; }
-  if (want && R.startsWith(want)) { R = R.slice(want.length); cl = ''; }
-  return { t: L + op + mid + cl + R, a: L.length + op.length, b: L.length + op.length + mid.length };
+  // 글자마다 감싸고 있는 꼬리표를 적어 두고, a~b 글자만 k를 바꾼 뒤 다시 꼬리표를 짜 맞춰요 (다른 꾸밈과 겹쳐도 엉키지 않게)
+  const chars = [], st = []; let m, last = 0;
+  const re = /<(\/?)(u|mark|sup|sub|span|font|bdi)((?: style="[^"<>]*")?)>/g;
+  const text = (from, to) => { for (let i = from; i < to; i++) chars.push({ c: src[i], i, st: st.slice() }); };
+  while ((m = re.exec(src))) {
+    text(last, m.index); last = re.lastIndex;
+    if (!m[1]) st.push({ k: m[2], raw: m[0] });
+    else { const j = st.findLastIndex(x => x.k === m[2]); if (j >= 0) st.splice(j, 1); }   // 짝 없는 닫는 꼬리표는 버려요
+  }
+  text(last, src.length);
+  for (const ch of chars) if (ch.i >= a && ch.i < b) {
+    const j = ch.st.findIndex(x => x.k === k), rest = ch.st.filter(x => x.k !== k);
+    ch.st = want ? (j >= 0 ? [...rest.slice(0, j), { k, raw: want }, ...rest.slice(j)] : [...rest, { k, raw: want }]) : rest;
+  }
+  let out = '', cur = [], A = -1, B = -1;
+  for (const ch of chars) {
+    let n = 0; while (n < cur.length && n < ch.st.length && cur[n].raw === ch.st[n].raw) n++;
+    for (let j = cur.length - 1; j >= n; j--) out += `</${cur[j].k}>`;
+    for (let j = n; j < ch.st.length; j++) out += ch.st[j].raw;
+    cur = ch.st;
+    const inR = ch.i >= a && ch.i < b;
+    if (inR && A < 0) A = out.length;
+    out += ch.c;
+    if (inR) B = out.length;
+  }
+  for (let j = cur.length - 1; j >= 0; j--) out += `</${cur[j].k}>`;
+  if (A < 0) A = out.length; if (B < 0) B = A;
+  return { t: out, a: A, b: B };
 }
 function sizeOp(get, saved) {                            // get(지금 크기) → 새 크기(pt)
   const R = saved || selRange();
   if (!R || !R.ed.isConnected) { toast('글자 크기를 바꿀 글을 먼저 골라 주세요 (문서 전체 크기는 ⋯ 더 보기 → 글꼴·쪽 번호 자세히에서)'); return; }
-  const { ed, l1, c1, l2, c2 } = R, base = fixOpt(data.opt).size, sc = ed.dataset.mode === 'script';
+  const { ed, l1, c1 } = R, base = fixOpt(data.opt).size, sc = ed.dataset.mode === 'script';
   const src = i => ed.children[i].textContent.replace(/\u00a0/g, ' ');
   const [lo0] = lineBounds(src(l1), sc), now = tagStyle(openOf(src(l1).slice(0, Math.max(c1, lo0)), 'font') || '').sz || base;
   const pt = Math.min(72, Math.max(6, Math.round(get(now) * 2) / 2));
-  const want = pt === base ? null : `<font style="font-size:${pt}pt">`;
+  rangeWrap(R, 'font', pt === base ? null : `<font style="font-size:${pt}pt">`);
+  $('rbSize').value = pt;
+}
+function fontOp(f, saved) {                              // 고른 글자만 글꼴 바꾸기 (문서 글꼴로 고르면 꼬리표를 빼요)
+  const R = saved || selRange();
+  if (!R || !R.ed.isConnected) { toast('글꼴을 바꿀 글을 먼저 골라 주세요 (문서 전체 글꼴은 ⋯ 더 보기 → 글꼴·쪽 번호 자세히에서)'); syncRibbonLine(); return; }
+  rangeWrap(R, 'bdi', f === fixOpt(data.opt).font ? null : `<bdi style="font-family:'${f.replace(/['"<>;]/g, '')}'">`);
+  $('rbFont').value = f;
+}
+function rangeWrap(R, k, want) {                         // 고른 범위(여러 줄)를 꼬리표 k로 감싸기
+  const { ed, l1, c1, l2, c2 } = R, sc = ed.dataset.mode === 'script';
+  const src = i => ed.children[i].textContent.replace(/\u00a0/g, ' ');
   const out = [], sel = [];
   for (let i = l1; i <= l2; i++) {
     const t = src(i), [lo, hi] = lineBounds(t, sc);
     const a = i === l1 ? Math.min(Math.max(c1, lo), hi) : lo, b = i === l2 ? Math.min(Math.max(c2, lo), hi) : hi;
     if (a >= b) { out.push(t); sel.push([a, a]); continue; }
-    const r = wrapTag(t, a, b, 'font', want); out.push(r.t); sel.push([r.a, r.b]);
+    const r = wrapTag(t, a, b, k, want); out.push(r.t); sel.push([r.a, r.b]);
   }
   if (l1 === l2) setLine(ed, l1, out[0]);
   else { const s = getSelection(), r = document.createRange(), z = ed.children[l2]; ed.focus(); r.setStart(ed.children[l1], 0); r.setEnd(z, z.childNodes.length); s.removeAllRanges(); s.addRange(r); rawExec(ed, out.join('\n')); }
   const s = getSelection(); caretSet(ed, { line: l2, col: sel.at(-1)[1] }); const f = [s.focusNode, s.focusOffset];   // 바꾼 뒤에도 같은 글을 고른 채로
   caretSet(ed, { line: l1, col: sel[0][0] }); s.setBaseAndExtent(s.anchorNode, s.anchorOffset, f[0], f[1]);
   lastRange = { ed, l1, c1: sel[0][0], l2, c2: sel.at(-1)[1] };
-  rbTrack(); $('rbSize').value = pt;
+  rbTrack();
 }
 function alignOp(v) {                                    // 고른 줄들 정렬 (양쪽 맞춤 = 꼬리표 없음)
   lineOp(src => src.map(l => { const t = unAlign(l); return !t.trim() ? l : v === 'justify' ? t : `<p align="${v}">${t}</p>`; }), true);
@@ -5325,7 +5361,7 @@ for (const el of [$('ribbon'), $('rbPops')]) {
   el.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // 단추를 눌러도 고른 글이 풀리지 않게
   el.addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (!b) return; e.stopPropagation(); RB[b.dataset.cmd]?.(); });
 }
-$('rbFont').onchange = () => setOpt({ font: $('rbFont').value });
+$('rbFont').onchange = () => fontOp($('rbFont').value, selRange() || lastRange);   // 글꼴: 고른 글자만 (작가 요청)
 $('rbSize').onchange = () => { const v = +$('rbSize').value; if (v) sizeOp(() => v, lastRange); };
 $('rbSize').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('rbSize').blur(); (rbSel?.ed || findEd()).focus(); } };
 $('rbLh').onchange = () => setOpt({ lh: +$('rbLh').value });
