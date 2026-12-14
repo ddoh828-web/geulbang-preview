@@ -3343,8 +3343,8 @@ function inl(s) {                                        // 굵게·기울임 �
       const y = tagStyle(at), op = m.slice(0, m.indexOf('>') + 1);
       const el = tg === 'mark' ? `<mark style="background:${y.bg || MARK0}">` : tg === 'span' ? (y.color ? `<span style="color:${y.color}">` : '<span>') : tg === 'font' ? `<span class="fsz" data-pt="${y.sz}"${y.sz ? ` style="${szCss(y.sz)}"` : ''}>` : tg === 'bdi' ? `<span class="ffm" data-ff="${escA(y.ff)}"${y.ff ? ` style="${escA(ffCss(y.ff))}"` : ''}>` : `<${tg}>`;
       out += ht(op) + el + inl(ct) + `</${tg === 'font' || tg === 'bdi' ? 'span' : tg}>` + ht(`</${tg}>`);
-    } else out += e != null ? mk('\\') + escT(e) : b != null ? mk('**') + `<b>${inl(b)}</b>` + mk('**') : i != null ? mk('*') + `<i>${inl(i)}</i>` + mk('*')
-      : st != null ? mk('~~') + `<s>${inl(st)}</s>` + mk('~~') : code != null ? mk('`') + `<code>${escT(code)}</code>` + mk('`') : ht(m);
+    } else out += e != null ? mk('\\') + escT(e) : b != null ? ht('**') + `<b>${inl(b)}</b>` + ht('**') : i != null ? ht('*') + `<i>${inl(i)}</i>` + ht('*')   // 굵게·기울임·취소선 기호는 늘 숨겨요 (작가 요청)
+      : st != null ? ht('~~') + `<s>${inl(st)}</s>` + ht('~~') : code != null ? mk('`') + `<code>${escT(code)}</code>` + mk('`') : ht(m);
     return m;
   });
   return out + escT(s.slice(last));
@@ -3559,7 +3559,7 @@ function wireEd(ed) {
     document.body.classList.add('typing');
     if (e.isComposing) return;
     const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && !e.shiftKey && !e.altKey && /^[biu]$/i.test(e.key)) { e.preventDefault(); if (e.key.toLowerCase() === 'u') { rbTrack(); RB.under(); } else wrapSel(e.key.toLowerCase() === 'b' ? '**' : '*'); return; }
+    if (ctrl && !e.shiftKey && !e.altKey && /^[biu]$/i.test(e.key)) { e.preventDefault(); if (e.key.toLowerCase() === 'u') { rbTrack(); RB.under(); } else { const m = e.key.toLowerCase() === 'b' ? '**' : '*'; if (getSelection().isCollapsed) wrapSel(m); else { rbTrack(); inlineOp(m); } } return; }
     if (ctrl && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); rbTrack(); findPop(); return; }
     if ((e.key === 'Backspace' || e.key === 'Delete') && !ctrl && ed._cur?.classList.contains('hr') && getSelection().isCollapsed) {   // 구분선 줄에서 지우기 → 줄째로
       e.preventDefault(); const i = [...ed.children].indexOf(ed._cur); setLine(ed, i, ''); caretSet(ed, { line: i, col: 0 }); markCur(ed); return;
@@ -5032,13 +5032,22 @@ function lineOp(fn, raw) {                                    // 고른 줄들�
   const last = ed.children[st.b]; if (last) { const r = document.createRange(); r.selectNodeContents(last); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
   rbTrack();
 }
-function inlineOp(m) {                                   // 굵게·기울임·취소선 (이미 감싼 글을 고르고 누르면 풀어요)
-  const ed = rbSel?.ed, s = getSelection();
-  if (!ed || !ed.contains(s.anchorNode)) { toast('먼저 꾸밀 글을 골라 주세요'); return; }
-  const t = s.toString();
-  if (t.includes('\n')) { toast('한 줄 안에서 골라 주세요'); return; }
-  if (t.length > 2 * m.length && t.startsWith(m) && t.endsWith(m)) document.execCommand('insertText', false, t.slice(m.length, -m.length));
-  else wrapSel(m);
+function inlineOp(m) {                                   // 굵게·기울임·취소선 (이미 감싼 글을 고르고 누르면 풀어요). 기호는 숨겨져 있어서 줄의 원래 글에서 찾아요
+  const c = selCols();
+  if (!c || c.a === c.b) { toast('먼저 꾸밀 글을 골라 주세요'); return; }
+  if (c.multi) { toast('한 줄 안에서 골라 주세요'); return; }
+  const { ed, line, src } = c, n = m.length;
+  let pre = src.slice(0, c.a), mid = src.slice(c.a, c.b), post = src.slice(c.b);
+  const endM = x => x.endsWith(m) && (m !== '*' || !x.endsWith('**') || x.endsWith('***'));      // '*'가 '**'(굵게)의 반쪽이 아닌지
+  const startM = x => x.startsWith(m) && (m !== '*' || !x.startsWith('**') || x.startsWith('***'));
+  let t, A, B;
+  if (endM(pre) && startM(post)) { t = pre.slice(0, -n) + mid + post.slice(n); A = pre.length - n; B = A + mid.length; }            // 풀기
+  else if (mid.length > 2 * n && startM(mid) && endM(mid)) { const k = mid.slice(n, -n); t = pre + k + post; A = pre.length; B = A + k.length; }
+  else {                                                 // 씌우기: 앞뒤 빈칸은 기호 바깥으로 (마크다운 규칙)
+    const l = mid.match(/^\s*/)[0], r = mid.match(/\s*$/)[0], k = mid.trim(); if (!k) return;
+    t = pre + l + m + k + m + r + post; A = pre.length + l.length + n; B = A + k.length;
+  }
+  setLine(ed, line, t); selSet(ed, line, A, B); rbTrack();
 }
 // ── HTML 꼬리표 꾸밈 (밑줄·글자색·형광펜·첨자): 줄의 원래 글(꼬리표 포함)에서 고른 자리를 찾아 줄 전체를 바꿔 넣어요 (Ctrl+Z 됨)
 const TAG = /<(\/?)(u|mark|sup|sub|span|font|bdi|p)((?: (?:style|align)="[^"<>]*")?)>/g;
