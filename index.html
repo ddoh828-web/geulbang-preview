@@ -1891,7 +1891,7 @@ function paragraphs(docs, o) {
       const kind = sc ? lineKind(line) : null;
       let x;
       if (kind === 'dlg') { const i = line.indexOf('\t'); x = { kind, name: line.slice(0, i), segs: segsOf(line.slice(i + 1).replace(/^\t+/, '')) }; }
-      else if (kind === 'dir') x = { kind, segs: segsOf(line, { i: true }) };
+      else if (kind === 'dir') x = { kind, segs: segsOf(line.trim().replace(/^\(\s?/, '').replace(/\s?\)$/, ''), { i: true }) };   // 내보낼 때도 괄호 없이 기울인 글자로
       else { x = mdPara(line); if (x.skip) continue; if (sc && !x.kind) x.kind = 'txt'; }
       x.text = x.segs.map(s => s.t).join(''); x.nw = nw; x.brk = first; first = false; if (am) x.al = am[2];
       out.push(x);
@@ -3390,7 +3390,7 @@ function lineRender(l, mode) {
     }
     const k = lineKind(l);
     if (k === 'dlg') { const i = l.indexOf('\t'); return { cls: 'dlg', html: escT(l.slice(0, i + 1)) + inl(l.slice(i + 1)) }; }
-    if (k === 'dir') return { cls: 'dir', html: inl(l) };
+    if (k === 'dir') { const m = l.match(/^(\s*\()(.*?)(\)?)(\s*)$/); return { cls: 'dir', html: ht(m[1]) + (m[2] ? inl(m[2]) : '<br class="z">') + (m[3] ? ht(m[3]) : '') + escT(m[4]) }; }   // 빈 지문은 괄호 사이에 커서 자리   // 지문: 괄호는 숨기고 기울인 글자만 (작가 요청). 파일에는 ( )가 그대로 남아 지문인 걸 알아봐요
   }
   const r = mdLine(l);
   if (l && HT_ANY.test(l) && !plainLine(l).trim()) r.html += '<br class="z">';   // 꼬리표만 있는 줄도 한 줄 높이로 (커서가 들어갈 자리)
@@ -3947,7 +3947,7 @@ const castNames = () => people(work()).map(c => c.name).slice(0, 9);
 function renderCast() {
   const names = castNames();
   $('castBar').innerHTML = names.map((n, i) => `<button data-cast="${esc(n)}" title="새 줄에 '${esc(n)}' 대사 넣기 (Alt+${i + 1})">${esc(n)}<small>${i + 1}</small></button>`).join('')
-    + `<button data-cast="" title="지문 넣기 (Alt+0)">( 지문 )<small>0</small></button>`;
+    + `<button data-cast="" title="지문 넣기 (Alt+0) · 기울인 글자로 보여요">지문<small>0</small></button>`;
 }
 function insertLine(prefix, tail = '') {
   const ed = $('body'); ed.focus();
@@ -3959,8 +3959,10 @@ function insertLine(prefix, tail = '') {
     document.execCommand('insertParagraph');
   }
   document.execCommand('insertText', false, prefix + tail);
-  for (let i = 0; i < tail.length; i++) s.modify('move', 'backward', 'character');
-  tidy(ed); onBody();
+  const p = caretGet(ed);
+  tidy(ed);
+  if (p && tail) caretSet(ed, { line: p.line, col: p.col - tail.length });   // 지문 '( )' 안으로 (괄호는 숨겨져 있어서 글자 단위로 움직이지 않고 자리를 바로 정해요)
+  onBody();
 }
 const castInsert = n => n ? insertLine(`${n}\t`) : insertLine('(', ')');
 $('castBar').onmousedown = e => e.preventDefault();          // 단추를 눌러도 쓰던 자리(커서)를 잃지 않게
